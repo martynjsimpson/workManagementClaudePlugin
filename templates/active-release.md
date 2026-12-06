@@ -21,6 +21,19 @@ Version and branch handling — assignment timing, the version-before-branch-nam
 and the Branch: line recorded beside Version: above — are specified in /work-release Steps
 2 through 2b. This file only ever records the outcome; it never decides it.
 
+THE SECTION LIST BELOW IS CLOSED. Those sections, plus "## Abandonment note" on an
+abandonment, are the whole of what this file may contain. Do not add one.
+
+This file is status and pointers. Everything in it is re-read by the coordinator through the
+whole release and by anything that opens the file afterwards, so content that is not needed
+to run the release is paid for on every read of it. Two things in particular do not belong:
+
+  - Verification evidence. Measurements, test transcripts, before/after numbers, methodology
+    notes — the proof that an acceptance criterion was met. That is a durable record and it
+    goes to the changelog entry, the spike document, or the test suite itself. "## Verification
+    bar" states what must be true; it does not accumulate what was observed.
+  - Acceptance criteria copied out of backlog.yml. Point at the work item.
+
 Section skeleton for a proposed release:
 
   ## Selected work items

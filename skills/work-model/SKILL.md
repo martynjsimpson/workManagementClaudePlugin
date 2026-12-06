@@ -78,6 +78,20 @@ touched by hand, verify:
   either file is an H3 with `Key: value` lines, no bullets or nested headings. A populated
   `## Done` in `requests.md` is a file written before archiving existed: report it as a drain
   for the next closeout, not as a structural failure.
+- **Active release sections** — `active-release.md` holds `Version:` and `Status:` as
+  top-of-file lines, then only the sections the model lists, plus `## Deferred items for PM`
+  while a release runs and `## Abandonment note` on an abandonment. Any other section is
+  drift: name it, say where its content belongs — verification evidence to the changelog, the
+  test suite or a decision record; copied acceptance criteria nowhere, since `backlog.yml`
+  has them — and report the file's line count, because this is the drift that shows up as a
+  release file several times the size of the release.
+- **Decision-record scope** — where `<paths.decisions>` is set, flag a record that decides
+  more than one separable question, or that carries implementation detail (schemas,
+  signatures, algorithms, per-release task lists). Both make the record longer than the
+  decision and both go stale silently, because nobody re-reads a record whose decision still
+  holds. Flag a missing or stale index too: every record should have a line in the
+  directory's `README.md` or `index.md` carrying its number, title and **the decision**, so
+  an agent can read one short file instead of the whole tree.
 - **Archive coherence** — nothing but `done` appears in `requests-done.md` or
   `backlog-done.yml`, and nothing `done` remains in `requests.md` or `backlog.yml`. A
   `partially-done`, `blocked` or `deferred` entry in an archive is a hard finding: those are

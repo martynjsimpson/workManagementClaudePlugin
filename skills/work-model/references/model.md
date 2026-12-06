@@ -381,6 +381,24 @@ It contains: the release goal, selected work item IDs with their status, out-of-
 items, decisions made and decisions needed, required agents, blockers, verification
 bar, and the version once known.
 
+**That list is closed.** Those sections, plus `## Deferred items for PM` while a release is
+running and `## Abandonment note` on an abandonment, are the whole of what the file may hold.
+A release is read from this file repeatedly — by the coordinator at every step, by every
+`/work-crunch` cycle, and by anything that opens it afterwards — so a section that is not
+needed to *run* the release is paid for on every one of those reads.
+
+Two kinds of content drift into it and neither belongs:
+
+- **Verification evidence.** Measurements, test transcripts, before-and-after numbers,
+  methodology notes: the proof that an acceptance criterion was met. `## Verification bar`
+  states what must be true to call an item done; it does not accumulate what was observed.
+  The evidence is a durable record, so it goes where durable records go — the changelog entry
+  for the release, the spike document for a spike, or the test suite, which is the only copy
+  that stays true. A release file carrying it is both larger and less trustworthy, because
+  the file is reset at closeout and the evidence goes with it.
+- **Acceptance criteria copied out of `backlog.yml`.** Point at the work item. Two copies
+  disagree the first time one is edited, and the brief quotes the backlog, not this file.
+
 `Version:` and `Status:` are plain `Key: value` lines at the top of the file, above the
 first section — the release's external interface, read by anything outside the running
 session. Each selected work item is written the way a request is: an H3 heading carrying

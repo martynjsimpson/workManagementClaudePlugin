@@ -87,6 +87,15 @@ If `excludes` is empty, omit this placeholder's content entirely.
 **`{{READ_PATHS_SECTION}}`** — if the agent has `reads` entries, a paragraph naming them as
 read-only. If `reads` is empty, omit the whole section including its heading.
 
+**Where a `reads` entry is `<paths.decisions>` and that directory has a `README.md` or
+`index.md`, say to read the index first** and open only the records it points at. A decision
+tree grows without bound and an agent given the directory has no way to know which of forty
+records bear on its task, so it either reads all of them or guesses. Name the index file
+explicitly; "check the ADRs" is the instruction that produces both failures.
+
+Apply the same wording to `<paths.architecture>` where that names a document with a table of
+contents: read the contents, then the sections the task points at.
+
 **`{{SCOPE_TABLE}}`** (derived) — build a two-column markdown table, `| Requested task |
 Redirect to |`, by inverting the *effective* ownership map (`owns` minus `excludes`, globs
 expanded):
@@ -186,6 +195,37 @@ recorded there, numbered sequentially from the last existing record, each statin
 decision, consequences, and alternatives considered. If null, instruct that decisions are
 recorded in the relevant architecture document, and note the project has no decision-record
 directory.
+
+**Where the directory is set, emit the scope rules with it.** A decision record is read by
+every later consultation and by every implementer whose `reads` covers the directory, so its
+length is a cost the project keeps paying. Instruct, in these terms:
+
+- **One decision per record.** A record weighing three separable questions — where the data
+  lives, which pool runs the work, which library decodes it — is three records that happen to
+  share a date. Splitting them is what lets a later reader cite the one they mean, and what
+  stops a revisit to one reopening the other two.
+- **Each option in a paragraph, not a section.** State what it is and the consequence that
+  decides against it. Be fair to options not chosen; being fair does not require being long.
+- **No implementation notes.** Schemas, signatures, algorithms, thresholds and per-release
+  task lists are not decisions — they belong in the acceptance criteria of the work item, in
+  the architecture document, or in the code. A decision record that specifies the
+  implementation goes stale the first time the implementation changes, and it goes stale
+  silently, because nobody re-reads a record whose decision still holds.
+- **The record states a decision and its consequences.** If it is growing past a few pages,
+  that is the signal it has absorbed one of the three things above — say which, and move it.
+
+If the project's own decision-record template exists, say that it governs the structure and
+these rules govern the scope: the template says which headings, this says how much.
+
+**`{{DECISIONS_INDEX_SECTION}}`** (derived) — emit only where `<paths.decisions>` is set and
+a `README.md` or `index.md` exists in that directory. Name it, and instruct that every new
+record gets a line in it carrying the number, the title, and **the decision itself** — not
+just the title, which tells a reader nothing about whether to open the file. Say that keeping
+the index current is part of recording the decision, not a follow-up.
+
+Where no index exists, instruct the agent to create one with the same shape when it next adds
+a record, and say why in one line: the index is what lets any other agent read one short file
+instead of the whole directory, or guess.
 
 **`{{ARCHITECTURE_SECTION}}`** — if `<paths.architecture>` is set, name it. If null, omit the
 maintenance instruction and say the project keeps no separate architecture documents.

@@ -100,6 +100,41 @@ the release workflow, tags a GitHub Release.
   `/work-plan`'s explanation of why a deferred finding is not a request is what makes the
   triage come out right. Both are untouched.
 
+- **A decision record now records one decision, and keeps an index.** `paths.decisions` is
+  read by every architecture consultation and by every implementer whose `reads` covers it,
+  and nothing in the plugin said how large a record should be — so on a real project the
+  recent records averaged nearly three times the early ones, one of them deciding three
+  separable questions across eleven options and closing with a per-release implementation
+  plan.
+
+  The generated architect prompt now states the scope rules with the directory: one decision
+  per record, each option in a paragraph rather than a section, and no implementation detail —
+  schemas, signatures, algorithms and task lists belong in the work item's acceptance
+  criteria, the architecture document, or the code, where they do not go stale silently. Every
+  record also gets a line in the directory's index carrying its number, title and **the
+  decision**, and keeping that current is part of recording the decision rather than a
+  follow-up. Any agent whose `reads` includes the decisions directory is now told to read the
+  index first and open only what it points at, instead of reading forty records or guessing
+  which three matter. The same applies to an architecture document with a table of contents.
+
+  A project's own decision-record template still governs the structure. These rules govern
+  the scope.
+
+- **`active-release.md` has a closed list of sections.** The file is re-read at every step of
+  the release, on every `/work-crunch` cycle, and then reset at closeout — so anything in it
+  that is not needed to *run* the release is paid for repeatedly and then thrown away. On a
+  real project it had grown to four times its template's size, carrying two sections the model
+  never defined: measurement tables and test transcripts, around a quarter of the file.
+
+  The model, the template, `/work-plan` Step 5 and `/work-release` Step 5 now all say the same
+  thing. Verification evidence is a durable record and goes to the changelog entry, the spike
+  document, or the test suite as an assertion — the only copy that stays true as the code
+  moves. `## Verification bar` states what must be true to call an item done; it does not
+  accumulate what was observed. Acceptance criteria are not copied out of `backlog.yml`
+  either. Closeout clears any off-list section it finds and reports where the content should
+  have gone, and the conformance checks flag one, because "keep it short" is advice nothing
+  can enforce while "these sections and no others" is a check.
+
 ## [1.6.1] - 2026-09-05
 
 ### Fixed

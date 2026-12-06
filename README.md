@@ -369,6 +369,8 @@ is — among them:
 - why an agent works from its brief rather than from the work files
 - why what every command reads at startup is separated from what it consults per step
 - why rationale lives in this file rather than in the command that enforces the rule
+- why a decision record records one decision, and why its index is not a follow-up
+- why `active-release.md` is status and pointers, with a closed list of sections
 - why `/work-crunch` drives the other commands instead of reimplementing them, and the three
   rules it will not let you configure away
 

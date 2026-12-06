@@ -323,3 +323,41 @@ text the command has to say out loud to the human before an unattended run, and 
 explanation of why a deferred finding is not a request is what makes the triage come out
 right. Neither is restatement, and shortening either would change the output. "Minimal" is
 not "short".
+
+## A decision record records one decision
+
+`paths.decisions` is read by every architecture consultation and by every implementer whose
+`reads` covers it, so the size of that tree is a cost the project keeps paying. Left
+unconstrained it grows two ways, and the generated architect prompt now forecloses both.
+
+A record that decides three separable questions — where the data lives, which pool runs the
+work, which library decodes it — is three records sharing a date. Splitting them is what lets
+a later reader cite the one they mean, and what stops a revisit to one reopening the other
+two.
+
+A record that carries the implementation — schemas, signatures, algorithms, thresholds, a
+per-release task list — goes stale the first time the implementation changes, and it goes
+stale *silently*, because nobody re-reads a record whose decision still holds. That content
+belongs in the work item's acceptance criteria, the architecture document, or the code.
+
+The index is the other half. A directory of forty records gives an agent no way to know which
+bear on its task, so it reads all of them or guesses. One line per record carrying the number,
+the title and **the decision** turns that into one short read. Keeping it current is part of
+recording the decision rather than a follow-up, because a follow-up is what does not happen.
+
+## `active-release.md` is status and pointers
+
+The file is re-read at every step of the release it describes, on every `/work-crunch` cycle,
+and by anything that opens it afterwards — and then it is reset at closeout. So content that
+is not needed to *run* the release is paid for repeatedly and then thrown away.
+
+Its section list is therefore closed, and the two things that drifted into it are named. One
+is verification evidence: measurements, test output, methodology notes. That is a durable
+record, so it belongs where durable records live — the changelog entry, the spike document, or
+the test suite, which is the only copy that stays true as the code moves. `## Verification
+bar` says what must be true to call an item done; it is not a place to accumulate what was
+observed. The other is acceptance criteria copied out of `backlog.yml`, which disagree with
+the original the first time either is edited, and which the brief does not read anyway.
+
+Closing the list is what makes the drift checkable. "Keep it short" is advice nothing can
+enforce; "these sections and no others" is a conformance check.

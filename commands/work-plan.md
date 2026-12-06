@@ -419,6 +419,18 @@ Write `<paths.work>/active-release.md` containing:
   criteria.
 - **Blockers**.
 
+**Write those sections and no others.** The list is closed — `## Deferred items for PM`
+appears during a release and `## Abandonment note` on an abandonment, and nothing else is
+ever added. The file is re-read at every step of the release that follows and on every
+`/work-crunch` cycle, so a section that is not needed to run the release is paid for on all
+of those reads and then discarded at closeout.
+
+**Clear any section that is not on that list as you write the file.** A release you are
+closing out may have accumulated verification transcripts, measurement tables or copied
+acceptance criteria; those are not carried into the new proposal. Say in your report what you
+dropped and where it should have gone — the changelog, the test suite, a decision record — so
+the habit gets corrected rather than repeated.
+
 Set `Status: proposed` and `Version: TBD`. Do not propose a number regardless of
 `<version.owner>` — the version is assigned at the start of `/work-release`, once scope is
 approved, so that the number and the work it covers are confirmed together.

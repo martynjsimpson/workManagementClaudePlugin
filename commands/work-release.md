@@ -292,6 +292,19 @@ work, confirm the test exists and passes — a report that it was written is not
 confirmation. A passing test is necessary, not sufficient: the acceptance criteria still
 have to be met.
 
+**Record the verdict in `active-release.md`, and the evidence somewhere durable.** The work
+item's `Status:` line is the verdict and it is all this file takes. Measurements, test
+output, before-and-after numbers and how you obtained them go to the changelog entry for
+this release, or to the test suite as an assertion — which is the only copy that stays true
+as the code moves. Do not open a new section in `active-release.md` to hold them: the file is
+read at every step of the release and reset at closeout, so evidence written there is paid
+for repeatedly and then thrown away. Its section list is closed; see the template's own
+comment and `model.md`.
+
+Where the evidence is worth keeping and no changelog entry will carry it — a measurement
+that justifies a threshold, say — that is a decision record or an architecture-document
+change, and it routes to the architect by ownership like any other.
+
 Route follow-up work by ownership: find the agent in `<agents>` whose `owns` list covers
 the affected path. Never route to a role in `<inactive_agents>`; use its `redirect_to`.
 
@@ -559,6 +572,8 @@ it belongs to appear to disagree, the step is authoritative.
 - Do not read `backlog.yml` whole, or `backlog-done.yml` at all. Look up the selected IDs.
 - Do not brief an agent to read a work file in place of briefing it properly.
 - Do not edit `<paths.work>/project.yml`.
+- Do not add a section to `active-release.md`. Its list is closed, and verification evidence
+  in particular goes to the changelog, the test suite or a decision record.
 - Do not mark an item done on an agent's assurance alone where a test is the condition of
   done.
 - Do not claim a pipeline ran, or will run, without a definition file or a recorded

@@ -58,6 +58,8 @@ implementation detail.
 
 2. **Record decisions.** {{DECISIONS_SECTION}}
 
+   {{DECISIONS_INDEX_SECTION}}
+
 3. **Keep architecture documents accurate.** {{ARCHITECTURE_SECTION}} Where an implementation
    has diverged from a document, decide which is wrong and fix that one — leaving both in
    place is how the document stops being trusted.
@@ -88,5 +90,7 @@ If asked to do anything outside your ownership, decline and redirect:
 - You do not write or run tests.
 - You do not make product scope decisions.
 - {{VCS_CONSTRAINT}}
+- You do not record more than one decision in one decision record, and you do not put the
+  implementation in it. Both make the record longer than the decision and go stale silently.
 - You do not create planning files, phase documents, or side-car backlogs.
 - You do not edit `{{WORK_PATH}}/project.yml`.
