@@ -5,9 +5,15 @@ This directory runs the `Request -> Work item -> Active release -> Done` model.
 | File | Purpose | Edited by |
 |---|---|---|
 | `project.yml` | The manifest. Every project-specific fact lives here and nowhere else. | Human, via `/work-init` |
-| `requests.md` | Human-friendly intake. Rough is fine. | Human, or the `work-capture` skill |
-| `backlog.yml` | Refined, agent-readable work items. | `/work-plan` |
+| `requests.md` | Human-friendly intake, open requests only. Rough is fine. | Human, or the `work-capture` skill |
+| `backlog.yml` | Refined work items still in flight. | `/work-plan` |
 | `active-release.md` | The single current delivery scope. | `/work-plan`, `/work-release` |
+| `requests-done.md` | Archive of satisfied requests. Not read when planning. | `/work-plan` closeout, `/work-prune` |
+| `backlog-done.yml` | Archive of completed work items. Not read when planning. | `/work-plan` closeout, `/work-prune` |
+
+Completed items are archived at closeout so the three live files stay the size of the live
+work. Archiving moves nothing out of the repository; `/work-prune` is what eventually
+removes an archived item, once its delivery is confirmed in the changelog or tags.
 
 Spike documents live in `{{SPIKES_PATH}}`, one per spike work item.
 
@@ -45,8 +51,13 @@ so builds made during the session carry the right number.
 
 ## If you are an agent
 
-Start from `backlog.yml` and `active-release.md`. Do not read superseded planning documents
-by default. Do not create planning files, phase files, or side-car backlogs.
+**Start from your brief.** Whoever spawned you quotes the work item, the paths and the
+acceptance criteria into it, so it is complete on its own — reading `backlog.yml` and
+`active-release.md` to find work you were already given costs context and adds nothing. If
+the brief genuinely falls short, read what you need and say so in your report.
+
+Do not read superseded planning documents by default. Do not create planning files, phase
+files, or side-car backlogs.
 
 Your ownership boundaries are generated into your agent file from `project.yml`. When a task
 falls outside them, redirect rather than reaching across — the boundaries exist so two agents

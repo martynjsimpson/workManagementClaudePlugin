@@ -236,3 +236,47 @@ What needs test coverage belongs with the project's technical documentation, so
 `release.pipeline.definition` is a path to the real workflow file, which stays accurate as the
 workflow changes, where a prose description would not. Anything the manifest can reference
 instead of restating, it references.
+
+## Archiving and pruning are two separate moves
+
+Completed items leave the live files at closeout, automatically, and leave the repository
+later via `/work-prune`, manually. Collapsing those into one step fails whichever way you
+collapse it.
+
+Make it all automatic and the destructive half loses its gate: `/work-prune` exists to
+confirm that an item's delivery is actually present in the changelog or the tags before
+removing the only other copy of it, and under `vcs.system: none` that check is the
+difference between tidying and data loss.
+
+Make it all manual — which is what the model did until now — and the cheap half never
+happens. `/work-prune` was the only thing that trimmed the work files, it is correctly gated
+on a durable-record check and a human's approval, and the result was predictable: on real
+projects running this model, four work items in five and three requests in four were `done`
+and still sitting in files that every planning session reads from end to end. Nothing in the
+model surfaced that, because the cost is invisible at the point it is paid.
+
+So the archive move is the one that had to become automatic. It is reversible, it needs no
+judgement, it deletes nothing, and the item stays in the same directory under version
+control. What it changes is which file a session reads, and that is the whole of the saving.
+
+The archives are not a third plane of status. An archived item's status is still `done`;
+archiving records that nothing more will happen to it, which is a fact about the file rather
+than about the work.
+
+## An agent works from its brief, not from the work files
+
+`/work-release` and `/work-spike` are required to write a brief containing the work item, the
+resolved paths, the acceptance criteria quoted in full, the constraints and the condition of
+done. Given that, an agent reading `backlog.yml` and `active-release.md` to find its work is
+re-deriving what the coordinator is already holding — and on a release running three agents
+in parallel, the same two files get read four times.
+
+The generated agent files used to say "start from `backlog.yml` and `active-release.md`",
+which was the natural instruction when the brief was a summary. Once the brief became
+complete by construction, that line was buying nothing and costing each agent the context it
+needed for the code.
+
+The rule has a reporting obligation attached, which is what keeps it honest: an agent that
+finds its brief incomplete reads what it needs and **says so**. That makes an incomplete
+brief visible as a fault in the briefing step, where it can be fixed once, instead of a gap
+every agent quietly fills for ever.

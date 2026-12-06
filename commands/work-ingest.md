@@ -131,10 +131,15 @@ being wrong silently loses a requirement, so the reasoning has to be inspectable
 
 Check every surviving candidate against:
 
-- existing requests in `<paths.work>/requests.md`, all four sections including `Done` and
+- existing requests in `<paths.work>/requests.md`, all three sections including
   `Deferred / rejected` — a candidate matching a rejected request should not be silently
   re-added;
-- existing work items in `<paths.work>/backlog.yml`;
+- satisfied requests in `<paths.work>/requests-done.md`. This is the one command that must
+  read the archive, and the reason is that it is the one command whose input is historical:
+  a PRD or an old planning folder describes work that may well have shipped already, and
+  ingesting it would re-raise something the project has finished. Read it here and nowhere
+  else;
+- existing work items in `<paths.work>/backlog.yml` and `<paths.work>/backlog-done.yml`;
 - other candidates in this same run, since two sources frequently describe one thing.
 
 Where a candidate duplicates an existing request, skip it and report the match. Where it adds
@@ -159,8 +164,9 @@ Also present, once, before the first batch:
 
 ## Step 6 — Write the requests
 
-Allocate IDs from `<ids.request_prefix>` and `<ids.pad>`, continuing from the highest existing
-ID. Never reuse an ID even where a gap exists — a gap usually means something was pruned.
+Allocate IDs from `<ids.request_prefix>` and `<ids.pad>`, continuing from the highest ID in
+`requests.md` **or** `requests-done.md` — Step 4 has both files open already. Never reuse an
+ID even where a gap exists; a gap usually means something was pruned.
 
 Append to `## Inbox / needs refinement` in the exact format from the model: an H3 heading with
 the ID, then plain `Key: value` lines. No bullets, no nested headings, no YAML.
@@ -217,7 +223,9 @@ usually worth refining in several sessions rather than one.
 - Never create a `done` request for work you believe already shipped. Omit and report it.
 - Never move or delete a mixed-content source, a manifest-referenced path, or a code file.
 - Never delete any file.
-- Do not modify `<paths.work>/project.yml`, `active-release.md`, or `backlog.yml`.
+- Do not modify `<paths.work>/project.yml`, `active-release.md`, `backlog.yml`,
+  `requests-done.md`, or `backlog-done.yml`. The archives are read here for deduplication
+  and written by nothing but `/work-plan`'s closeout and `/work-prune`.
 - Do not invent a type, priority, or status outside the manifest's vocabulary.
 - Do not present more than fifteen requests in one batch.
 - Under `--dry-run`, write nothing and move nothing.

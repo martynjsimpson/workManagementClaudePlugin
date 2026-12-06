@@ -17,8 +17,14 @@ manifest at `<paths.work>/project.yml`. Refuse to proceed if it is missing.
 
 ## Step 1 — Collect
 
-Read `<paths.work>/requests.md` and `<paths.work>/backlog.yml`. Collect every request with
-`Status: deferred` and every work item with `status: deferred`.
+Collect every request in `<paths.work>/requests.md` with `Status: deferred` and every work
+item in `<paths.work>/backlog.yml` with `status: deferred`. Locate those entries by their
+status lines and read only them, per the "Reading the work files" protocol in
+`config-resolution.md` — nothing here acts on an item that is not deferred.
+
+**Do not read `requests-done.md` or `backlog-done.yml`.** Nothing deferred can be in either:
+only `done` entries archive. An archive holding a `deferred` item is a closeout bug worth
+reporting, not a parked item to triage.
 
 If there are none, say so and stop.
 

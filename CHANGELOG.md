@@ -6,6 +6,63 @@ to `version` in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) —
 bumping that field is what ships a new version to installed users and, via
 the release workflow, tags a GitHub Release.
 
+## [Unreleased]
+
+### Added
+
+- **Completed work is archived out of the live files at closeout.** `requests.md` and
+  `backlog.yml` are read at the start of every planning session and consulted through every
+  release, so their size is a cost paid on every project for ever — and on real projects
+  running this model, most of what had accumulated in them was finished work. Four work items
+  in five and three requests in four were `done`, still sitting in files nothing selects
+  `done` from.
+
+  `/work-plan`'s closeout now moves them. A satisfied request goes to the new
+  `requests-done.md`, a `done` work item to the new `backlog-done.yml`, and no planning,
+  scoping or implementation step reads either file. `requests.md` drops to three H2 sections;
+  `## Done` moves to the archive. `/work-init` scaffolds both files, and `--repair` creates
+  them on a project set up before they existed. No manifest key changed, so there is no
+  schema bump and no migration to run.
+
+  Archiving and pruning stay separate, and deliberately so: the archive move is cheap,
+  reversible and automatic, while `/work-prune` keeps its durable-record check and its
+  human approval because it is the step that removes the last copy. `/work-prune` now works
+  on the archives, and drains any `done` entries it finds still live. Three consequences are
+  stated in the model: IDs are allocated above the highest in the live file *or* its archive,
+  referential integrity resolves across both halves, and `partially-done`, `blocked`,
+  `deferred` and `rejected` never archive.
+
+### Changed
+
+- **An agent now works from its brief rather than from the work files.** The generated
+  implementer and architect files said "start from `backlog.yml` and `active-release.md`",
+  which was the right instruction when a brief was a summary. It no longer is:
+  `/work-release` Step 4 and `/work-spike` Step 2 already require the brief to carry the work
+  item, the resolved paths, the acceptance criteria quoted from the backlog, the constraints
+  and the condition of done. So an agent reading those files was re-deriving what the
+  coordinator was holding — and on a release running three agents in parallel, the same two
+  files were read four times, costing each agent the context it needed for the code.
+
+  Both templates now say the brief is authoritative, both delivery commands say it in the
+  brief as well as the agent file, and the acceptance criteria are quoted in full rather than
+  cited. An agent whose brief falls short reads what it needs and **reports that it had to**,
+  which makes an incomplete brief visible as a fault in the briefing step rather than a gap
+  every agent quietly fills.
+
+- **The work files are read by status, not whole.** Every step in the plugin that touches
+  `requests.md` or `backlog.yml` wants a named set of statuses — `blocked` here,
+  `inbox`/`needs-refinement` there, `ready`/`needs-audit`/`shippable-candidate` for scope —
+  and none of them wants the file. `config-resolution.md` now carries a "Reading the work
+  files" protocol with the status each step needs, and `/work-plan`, `/work-release`,
+  `/work-spike` and `/work-review-deferred` follow it: locate the entries, read those.
+  `/work-release` and `/work-spike` look up only the selected work item IDs and never open
+  `backlog-done.yml` at all.
+
+- **`/work-plan` and `/work-crunch` now report the live files' line counts.** Closeout states
+  them before and after archiving, and a crunch reports them for the whole run. That number
+  is what every session pays to plan on the project, and nothing in the model surfaced it
+  before — which is most of why archiving never happened.
+
 ## [1.6.1] - 2026-09-05
 
 ### Fixed

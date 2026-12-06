@@ -4,7 +4,7 @@ A Claude Code plugin that gives a repository a small, explicit delivery model �
 `Request -> Work item -> Active release -> Done` — plus the commands that plan against it,
 ship from it, and close it out.
 
-The model is small on purpose: four work files in your repo, three independent status planes,
+The model is small on purpose: a handful of work files in your repo, three independent status planes,
 and enough structure that agents can deliver from it without a planning-document sprawl. What
 makes it portable is that **every project-specific fact lives in one manifest**. The commands,
 the skills, and the model document contain no paths, no project names, no agent names, and no
@@ -27,16 +27,26 @@ It answers four questions and nothing else: what have we asked for, what actiona
 out of it, what are we building now, and what has shipped. A selected group of work items *is*
 the active release — there are no slices, phases, or side-car planning documents.
 
-The manifest and the four work files sit together in the repo:
+The manifest and the work files sit together in the repo:
 
 ```text
 docs/work/                # location is configurable
   project.yml             the manifest — the only project-specific file
-  requests.md             human-friendly intake
-  backlog.yml             refined, agent-readable work items
+  requests.md             human-friendly intake, open requests only
+  backlog.yml             refined work items still in flight
   active-release.md       the single current delivery scope
+  requests-done.md        archive — satisfied requests
+  backlog-done.yml        archive — completed work items
   README.md               operating guide for humans and agents
 ```
+
+**The three live files hold live work only.** Completed items are moved into the two
+archives by `/work-plan`'s closeout, and nothing reads an archive to plan, scope or
+implement. That split is what keeps a planning session's cost proportional to the work in
+flight rather than to everything the project has ever shipped — on a mature backlog, four
+items in five are `done`, and reading them buys nothing because no step selects from them.
+`/work-prune` is the separate, human-approved step that eventually removes an archived item,
+once its delivery is confirmed in the changelog or the tags.
 
 Statuses are **not** configurable — they are the model. They sit in three deliberately
 independent planes: a **request** status (what happened to the human-facing ask), a **work
@@ -84,7 +94,7 @@ directory rather than at the repository root — see
 [Monorepos and partial repositories](#monorepos-and-partial-repositories).
 
 `/work-init` surveys the repo, interviews you about the things it cannot infer, writes
-`docs/work/project.yml`, scaffolds the four work files, and generates `.claude/agents/*.md`
+`docs/work/project.yml`, scaffolds the work files, and generates `.claude/agents/*.md`
 for your roster. It is built for repositories that already have work in them: it requires a
 clean working tree so everything it writes is one reviewable diff, it never overwrites an
 existing work file, it extracts project knowledge out of hand-written agent files before
@@ -355,6 +365,8 @@ is — among them:
 - why versioning and version control are separate concerns, and why the version is written at
   the start of a release rather than at the end
 - why the schema gate refuses to auto-migrate a stale manifest
+- why archiving completed work is automatic while pruning it stays manual
+- why an agent works from its brief rather than from the work files
 - why `/work-crunch` drives the other commands instead of reimplementing them, and the three
   rules it will not let you configure away
 
@@ -375,6 +387,7 @@ work-management/
   templates/
     project.yml             the manifest, fully commented
     requests.md  backlog.yml  active-release.md  work-README.md
+    requests-done.md  backlog-done.yml   the archive halves
     agents/                 product-manager, principal-architect,
                             implementer, inactive-agent
     PLACEHOLDERS.md         how /work-init fills each template

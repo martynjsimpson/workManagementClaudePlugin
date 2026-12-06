@@ -29,8 +29,11 @@ policy — fall back to the verification bar recorded in the release.
 
 ## Step 1 — Read scope and get approval
 
-Read `<paths.work>/active-release.md`. Look up each selected work item in
-`<paths.work>/backlog.yml` for its full acceptance criteria and suggested agents.
+Read `<paths.work>/active-release.md`. Then look up **only the selected work item IDs** in
+`<paths.work>/backlog.yml` for their full acceptance criteria and suggested agents — locate
+each ID and read its entry, rather than reading the file. Nothing in this command acts on an
+item the release did not select, and on a mature backlog the unselected items are most of
+the file. Never read `backlog-done.yml` at all; a release selects no completed work.
 
 **Stop if the release contains only spike items** — tell the user to run `/work-spike`
 instead. If it contains a mix, stop and say so: spikes produce documents and ship no
@@ -172,9 +175,11 @@ Only now, with the branch confirmed, write anything.
 **Commit the work files as they stand, before writing anything new.** Skip this entirely
 when `<vcs.system>` is `none`, and never do it when `<vcs.stages.commit>` is `human` — the
 handoff in Step 7 covers those files instead. Otherwise commit `<paths.work>/active-release.md`,
-`<paths.work>/backlog.yml` and `<paths.work>/requests.md`, naming those paths explicitly and
-committing no others, so that unrelated dirt elsewhere in the repository stays where it is.
-If they are already clean, say so and move on.
+`<paths.work>/backlog.yml` and `<paths.work>/requests.md` — plus
+`<paths.work>/requests-done.md` and `<paths.work>/backlog-done.yml` where those are dirty,
+which they will be whenever `/work-plan` archived a closeout before this session — naming
+those paths explicitly and committing no others, so that unrelated dirt elsewhere in the
+repository stays where it is. If they are already clean, say so and move on.
 
 **`git add -A`, `git add .` and `git commit -a` are forbidden here and everywhere else in this
 command when `<scope.root>` is set.** Each one stages whatever another member happens to have
@@ -274,7 +279,7 @@ Each brief must contain:
   outside it may be written, and list `<scope.writes_outside>` if it has entries. This is
   worth stating even though the generated agent file already carries it, because a spawned
   agent works from its brief first;
-- the acceptance criteria, quoted from `backlog.yml`;
+- the acceptance criteria, **quoted from `backlog.yml` in full, verbatim**;
 - architectural constraints from Step 3, and dependencies on other items;
 - the condition of done, including whether a passing test is part of it per
   `<testing.policy_document>`;
@@ -285,7 +290,24 @@ Each brief must contain:
   and the answer is never them;
 - the release branch from Step 2a, when `<vcs.stages.branch>` is not `none` — name it
   explicitly and make clear their work targets it. They should never need to switch branches
-  themselves; the checkout is already on it.
+  themselves; the checkout is already on it;
+- **that the brief is authoritative and they are not to read `backlog.yml` or
+  `active-release.md`** to find their work. Say it in the brief, not only in the generated
+  agent file, for the same reason the project root is restated: a spawned agent works from
+  its brief first.
+
+**The brief has to be complete, because nothing else is.** You have already read
+`active-release.md` and the selected items in `backlog.yml`; the brief is what you read them
+for. An agent told to go and read them re-reads what you are holding, and a release running
+three agents in parallel pays for the same two files four times over — context each agent
+then does not have for the code. That is why the acceptance criteria are quoted rather than
+cited and the paths resolved rather than passed on as manifest shorthand.
+
+So check each brief against the list above before you spawn it. Where an item genuinely
+cannot be briefed completely — an acceptance criterion that needs the whole item to make
+sense — fix the item or say plainly in the brief which file to open and why. An agent that
+reports it had to read a work file is reporting a fault here, not a fault of its own: record
+it under `## Deferred items for PM` so the next refinement fixes the item.
 
 Run agents in parallel where work items are independent and their owned paths do not
 overlap. Run sequentially where the release states a sequencing constraint.
@@ -470,8 +492,9 @@ list from `<version.scheme>`, `<version.tag_template>`, `<version.file>`,
 
 Name the work files under `<paths.work>` in that list, alongside the code and the version
 files. `active-release.md`, `backlog.yml` and `requests.md` all carry uncommitted changes —
-from `/work-plan` before this session and from every status transition during it — and
-nothing else in the release will commit them on their behalf.
+from `/work-plan` before this session and from every status transition during it — as do
+`requests-done.md` and `backlog-done.yml` wherever that planning session archived a
+closeout. Nothing else in the release will commit them on their behalf.
 
 State the version already written in Step 2b and the branch confirmed in Step 2a, so they
 commit and tag to match what is on disk rather than reconciling a recommendation against it.
@@ -546,7 +569,8 @@ Finish by telling the human that `/work-plan` closes the release out in the plan
   `<vcs.stages.commit>` is `agent`. The status line is the release's external interface, and an
   uncommitted one has not moved.
 - Never commit the work files by a repo-wide `git add`. Name `active-release.md`,
-  `backlog.yml` and `requests.md` by path — a monorepo holds other projects' changes, and
+  `backlog.yml`, `requests.md` and, where dirty, `requests-done.md` and `backlog-done.yml`
+  by path — a monorepo holds other projects' changes, and
   they are not this release's to sweep up. The same holds for the version files. Where
   `<scope.root>` is set, `git add -A`, `git add .`, `git add :/` and `git commit -a` are
   forbidden outright.
@@ -576,7 +600,10 @@ Finish by telling the human that `/work-plan` closes the release out in the plan
 - Never spawn a release-manager or release-coordinator agent. You are that persona; the
   role exists only as this command.
 - Do not spawn any agent absent from `<agents>`.
-- Do not edit `backlog.yml` or `requests.md` — the PM closes those out.
+- Do not edit `backlog.yml`, `requests.md`, `requests-done.md` or `backlog-done.yml` — the
+  PM closes those out and archives them. Committing them is not editing them.
+- Do not read `backlog.yml` whole, or `backlog-done.yml` at all. Look up the selected IDs.
+- Do not brief an agent to read a work file in place of briefing it properly.
 - Do not edit `<paths.work>/project.yml`.
 - Do not mark an item done on an agent's assurance alone where a test is the condition of
   done.

@@ -31,6 +31,11 @@ the status distinctions are precise and a plausible paraphrase will get them wro
 The manifest at `{{WORK_PATH}}/project.yml` holds every project-specific fact. Read it, do
 not edit it. If a manifest fact is wrong, tell the human to run `/work-init --repair`.
 
+**Read the work files by status, not whole.** Every job below wants a named set of statuses,
+never the file: locate the entries first, then read only those. `{{WORK_PATH}}/requests.md`
+and `{{WORK_PATH}}/backlog.yml` hold live work only — completed items are archived to
+`requests-done.md` and `backlog-done.yml`, which you read for history and never to plan.
+
 ## Your responsibilities
 
 1. **Close out finished releases** before doing anything else in a session. Check

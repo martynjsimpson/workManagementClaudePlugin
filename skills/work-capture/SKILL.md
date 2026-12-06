@@ -39,10 +39,15 @@ malformed, stop like any other command.
 
 ## Write the request
 
-Read the tail of `<paths.work>/requests.md` to find the highest existing request ID, then
-allocate the next one using `<ids.request_prefix>` and `<ids.pad>`. Do not reuse an ID, even
-if a gap exists — gaps usually mean something was pruned, and reusing the number makes old
-git history ambiguous.
+Read the tail of `<paths.work>/requests.md` **and the tail of
+`<paths.work>/requests-done.md`** to find the highest existing request ID, then allocate the
+next one using `<ids.request_prefix>` and `<ids.pad>`. Satisfied requests are archived to the
+second file, so the live file alone will hand you a number that is already taken. Where
+`requests-done.md` does not exist, the project has not archived a closeout yet and the live
+file is the whole answer.
+
+Do not reuse an ID, even if a gap exists — gaps usually mean something was pruned, and
+reusing the number makes old git history ambiguous.
 
 Append to the `## Inbox / needs refinement` section, in the model's exact format:
 
@@ -90,6 +95,10 @@ passing bypasses the release process the model exists to run.
 **Check for an obvious duplicate** among the inbox and refined sections only — a quick scan,
 not a full audit. If one exists, say so and ask whether to add a note to the existing
 request instead of creating a new one.
+
+Do not scan `requests-done.md` for this. Capture is meant to be cheap, the archive grows
+without bound, and something already shipped is not a duplicate of something being asked for
+again — `/work-plan` is where that call gets made with the file open.
 
 **Ask at most one question.** Priority is the one thing worth asking about if it is
 genuinely unclear; anything else, make a reasonable choice and note it. Capture that

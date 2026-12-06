@@ -17,6 +17,17 @@ it is null, say so and plan against the existing backlog instead.
 
 You own `<paths.work>` and `<paths.product>`. Do not edit anything else.
 
+**Read the work files by status, not whole.** Every step below names the statuses it wants;
+follow the "Reading the work files" protocol in `config-resolution.md` to locate those
+entries and read only them. `requests.md` and `backlog.yml` are the largest files a session
+touches and most of a mature one is work no step here selects from, so this is where a
+planning session's cost is decided. Read either file whole only when validating conformance
+or when the human asks you to review it.
+
+**Never read `requests-done.md` or `backlog-done.yml` to plan.** They are history. You read
+them in Step 1c to write to them, to allocate an ID, and to resolve a reference — nothing
+else.
+
 If an argument was given, run only that phase. Otherwise run all three in order.
 
 ## Step 1 — Close out a finished release
@@ -30,7 +41,9 @@ If its status is `ready-for-release` or `released`, close it out before refining
 2. In `<paths.work>/requests.md`, update each linked request. Use `done` only when the
    human-facing ask is fully satisfied; use `partially-done` when meaningful scope
    remains, and add a `Remaining:` note saying what. Add `Done in:` in both cases. Move
-   the request to the correct H2 section.
+   the request to the correct H2 section — `partially-done` to `## Refined requests`, where
+   Step 3 checks it. A `done` request leaves `requests.md` entirely in Step 1c, so leave it
+   where it stands until then rather than filing it twice.
 
    **For a `type: spike` work item, the completion value is `SPIKE: <ITEM-ID>` — never a
    version, never a date, never free text.** A spike bumps no version, so there is no
@@ -45,7 +58,11 @@ If its status is `ready-for-release` or `released`, close it out before refining
 3. Reset `<paths.work>/active-release.md` to `Status: none`, `Version: TBD`, with no
    selected work items.
 4. Process any `## Deferred items for PM` block per Step 1a below, then remove the block.
-5. Report what you closed out before continuing.
+5. Process spike recommendations per Step 1b.
+6. **Archive what you closed**, per Step 1c. This runs last, after 1a and 1b have taken
+   what they need from the closed items. It is not optional tidying and it is not
+   `/work-prune`'s job.
+7. Report what you closed out before continuing.
 
 If its status is `abandoned`, process the `## Abandonment note` instead: reset the
 affected work item statuses to what they were before the release, extract any stated
@@ -80,6 +97,10 @@ rules in `model.md` — the title states the effect rather than the mechanism, a
 `Summary:` ends with the actual question**. Set `Parked since:` to the version being closed
 out and `Reviewed: 0`.
 
+  **Allocate the request ID above the highest in `requests.md` *or* `requests-done.md`**,
+  here and everywhere else in this command that writes a new request. Archiving does not
+  free an ID, and a reused one makes every historical `source_request` ambiguous.
+
   **Anything proposing new user-facing behaviour lands here, whatever else it looks like.**
   A finding may describe a feature completely enough to build, and that is not the same as
   anyone having asked for it. New behaviour is a decision, so it gets a request and waits
@@ -91,7 +112,8 @@ whose only cost is doing it. Write it straight into `backlog.yml` with
 `source_release: <the version just closed>`, `source_request: null`, and `status: ready` or
 `needs-refinement` as its certainty warrants. **Do not create a request for it.** The
 provenance is recorded, and `source_release` with no `source_request` is exactly how the
-human audits what arrived without being asked.
+human audits what arrived without being asked. Allocate its ID per Step 4's rule — above
+the highest in `backlog.yml` *or* `backlog-done.yml`.
 
   Carry the entry's own text into `summary` and `evidence` rather than paraphrasing it
   down. The detail in a deferred block is the product of a session that had the code in
@@ -169,6 +191,41 @@ Before writing anything, check `backlog.yml` and `requests.md` for work that alr
 recommendation — a spike's findings are often acted on by hand between sessions. Where one is
 already covered, say so and name what covers it rather than creating a second copy.
 
+## Step 1c — Archive the closed items
+
+Run this after Steps 1a and 1b, which need the closed items where they are. Then move
+them out of the live files:
+
+- every work item now at `status: done` moves from `<paths.work>/backlog.yml` to
+  `<paths.work>/backlog-done.yml`, under its `items:` list, keeping its shape exactly —
+  `done_in` included;
+- every request now at `Status: done` moves from `<paths.work>/requests.md` to the
+  `## Done` section of `<paths.work>/requests-done.md`, keeping its H3 heading and its
+  `Key: value` lines exactly.
+
+Append in closeout order so the last entry in each archive is the most recent. Create
+either archive file from the plugin's template if it does not exist yet — a project that
+has not closed a release out since archiving arrived has neither.
+
+**`partially-done` does not move, and neither does anything else.** A request with scope
+remaining stays in `## Refined requests`, where Step 3 checks it every session. `deferred`,
+`blocked`, `rejected` and `duplicate` all stay live. Only `done` archives.
+
+**Drain any legacy backlog of closed items while you are here.** A `requests.md` carrying a
+populated `## Done` section, or a `backlog.yml` carrying `done` items this release did not
+close, was written before archiving existed. Move those too, remove the now-empty `## Done`
+heading from `requests.md`, and say how many moved. This is the one case where you move
+entries you did not close out yourself: the move is mechanical, loses nothing, and the
+alternative is every future session paying to read them.
+
+**Report the sizes.** State the line count of `requests.md` and `backlog.yml` before and
+after. That number is the per-session cost of planning on this project, and it is the only
+point in the model where anyone sees it.
+
+Nothing is deleted here and nothing leaves the repository. `/work-prune` is what eventually
+removes an archived item, once its delivery is confirmed in the durable record — tell the
+human to run it if either archive has grown past a few hundred entries.
+
 ## Step 2 — Check blocked items
 
 Read every request with `Status: blocked` and every work item with `status: blocked`.
@@ -202,8 +259,11 @@ accumulating.
 
 For each:
 
-1. Confirm it is filed under `## Refined requests`. If it is anywhere else (most often
-   `## Done`), move it — that section is where this check looks.
+1. Confirm it is filed under `## Refined requests` in `requests.md`. If it is anywhere
+   else, move it — that section is where this check looks. The two places it hides are a
+   legacy `## Done` section in `requests.md` and, on a project that archived it by mistake,
+   `requests-done.md`; bring it back to the live file either way, because a
+   `partially-done` request in an archive is invisible to every session from now on.
 2. Read its `Notes:` for what remains and whether it names a blocker. If a named blocker
    has since resolved, say so.
 3. Check whether the remaining scope is already covered — a `needs-refinement`,
@@ -245,6 +305,16 @@ Take every request with `Status: inbox` or `needs-refinement`. For each:
    the path from an ask, and exactly one provenance key is ever set. Acceptance criteria
    must be testable, and strong enough that an implementer needs no historical planning
    document as a first step.
+
+   **Allocate IDs above the highest in `backlog.yml` *or* `backlog-done.yml`.** Archiving
+   does not free an ID, and reusing one makes old commit history, old `done_in` values and
+   old `dependencies` ambiguous. Read the tail of each file for its highest ID; never infer
+   the next number from the live file alone.
+
+   **Write acceptance criteria that can be quoted into a brief without further reading.**
+   `/work-release` Step 4 copies them verbatim and the implementer is told not to open this
+   file, so a criterion that only makes sense beside the item's neighbours will reach the
+   agent stripped of the context it needed.
 6. Set `suggested_agents` from `<agents>` only. Never name an agent listed in
    `<inactive_agents>`.
 7. Where `<testing.policy_document>` is set, read it and add any test requirement it
@@ -332,7 +402,13 @@ useful now and wrong within a cycle, so it must not be persisted into `active-re
 - Do not write or edit code, tests, ADRs, or architecture documents.
 - Do not run git commands.
 - Do not assign a version number. `/work-release` does that in its Step 2.
-- Do not create planning files beyond the four the model defines.
+- Do not create planning files beyond the ones the model defines. Creating a missing
+  `requests-done.md` or `backlog-done.yml` from the plugin's template in Step 1c is not a
+  new planning file; it is one of them.
+- Do not read `requests-done.md` or `backlog-done.yml` to plan, refine or scope. Write to
+  them in Step 1c, read them to allocate an ID or resolve a reference, and nothing else.
+- Do not leave a `done` item in a live file once Step 1c has run, and never move a
+  `partially-done`, `blocked`, `deferred`, `rejected` or `duplicate` entry into an archive.
 - Do not write outside the project root. Where `<scope.root>` is set, the sibling directories
   are other projects, and a work item scoped to one of them is a request that belongs in that
   project's own intake — say so rather than refining it here.

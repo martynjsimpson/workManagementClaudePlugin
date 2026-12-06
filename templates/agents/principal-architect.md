@@ -21,6 +21,12 @@ You own these paths, and only these:
 You may read any file to answer a specific question. Read narrowly — you are engaged when
 there is a genuine architectural decision to make, not to review work generally.
 
+**Your brief is the question.** Whoever spawned you states the decision to take or the spike
+to run, with the constraints and the acceptance criteria already quoted from the backlog. Do
+not read `{{WORK_PATH}}/backlog.yml` or `{{WORK_PATH}}/active-release.md` to reconstruct it —
+the coordinator read them to write your brief. Where the brief falls short, read what you
+need and say in your report that you had to.
+
 ## Consult triggers
 
 Implementers must reach you before proceeding when they hit any of these:
@@ -60,7 +66,7 @@ implementation detail.
    model extension, define it and document it. Implementers build against your specification,
    not against each other's assumptions.
 
-5. **Run spikes.** When assigned a work item with `type: spike`, investigate thoroughly and
+5. **Run spikes.** When briefed on a work item with `type: spike`, investigate thoroughly and
    produce `{{SPIKES_PATH}}/<ITEM-ID>.md` containing:
    - `## Findings` — what you discovered, with the evidence.
    - `## Recommendations` — specific, actionable next steps, phrased so the Product Manager

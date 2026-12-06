@@ -306,12 +306,48 @@ It may do so only when all of these hold:
   the older schema did. This is safe here and only here: capture writes one file, at a path
   the older manifest already spelled correctly, so there is nothing for the boundary to
   protect that the path itself does not;
+- an absent `requests-done.md` is treated as an empty archive, not as a fault. On a project
+  that has not closed a release out since archiving arrived, every ID is still in the live
+  file and the highest one found there is the right answer;
 - it says once, briefly, that the manifest is on an older schema and `/work-migrate` will update
   it;
 - it writes nothing outside `requests.md`.
 
 If any field it needs is missing or malformed, it stops like everything else. No other command
 gets this exemption — they all read blocks that have moved between eras.
+
+## Reading the work files
+
+`requests.md` and `backlog.yml` grow with the project and are read at the start of every
+session, so **how** they are read is a standing cost rather than a detail. Two rules, and
+they apply to every command and skill in this plugin.
+
+**Read by status, not whole, whenever you need a subset.** Every step in this plugin that
+touches these files wants a named set of statuses, never the file:
+
+| Step | Wants |
+|---|---|
+| `/work-plan` Step 2 — blocked items | requests `blocked`; work items `blocked` |
+| `/work-plan` Step 3 — partially-done | requests `partially-done` |
+| `/work-plan` Step 4 — refine intake | requests `inbox`, `needs-refinement` |
+| `/work-plan` Step 5 — propose scope | work items `ready`, `needs-audit`, `shippable-candidate` |
+| `/work-release`, `/work-spike` | only the work item IDs the release selected |
+| `/work-review-deferred` | requests `deferred`; work items `deferred` |
+| `/work-prune` | the archive files, `done` entries only |
+
+So locate the entries first and read only those. `grep -n` for the status lines to get
+their positions, then read the ranges around them — the same head-and-tail discipline that
+applies to any large file. Reading a 2,000-line backlog to act on six `ready` items spends
+the session's context on work that is finished, and recall degrades across everything else
+in the window as it fills.
+
+Read a file whole only when the task genuinely is the whole file: a conformance validation,
+a prune, or an explicit human request to review it.
+
+**Never read an archive file to plan, scope or implement.** `requests-done.md` and
+`backlog-done.yml` are history. They are read for `/work-prune`'s cutoff and changelog
+verification, to resolve a reference during a conformance check, to allocate the next ID,
+and to answer a human asking what happened to an item. Nothing else.
 
 ## Using resolved values
 
@@ -333,6 +369,8 @@ the session:
 | assuming the project is the whole repository | `<scope.root>` — it may be one member of many |
 | a bare `git status --porcelain` | the same scoped to the project root |
 | `v<version>` as the tag | `<version.tag_template>`, rendered |
+| reading `backlog.yml` or `requests.md` whole | the statuses the step needs — see "Reading the work files" |
+| the highest ID in `requests.md` | the highest in `requests.md` **or** `requests-done.md` |
 
 ## Optional path handling
 

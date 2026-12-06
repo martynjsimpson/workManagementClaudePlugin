@@ -41,9 +41,9 @@ must be identified by their keys rather than their declaration.
 
 ## The model
 
-Read `references/model.md` for the full model: the four files, the request and work item
-field schemas, all three status vocabularies, spike rules, the active release lifecycle,
-and the pruning rules.
+Read `references/model.md` for the full model: the live files and their two archives, the
+request and work item field schemas, all three status vocabularies, spike rules, the active
+release lifecycle, and the archiving and pruning rules.
 
 Answer questions about statuses, fields, and lifecycle from that document rather than
 from general project-management knowledge. The vocabularies are deliberately specific —
@@ -62,6 +62,7 @@ When something looks like it needs recording, decide where it belongs:
 | a piece of work someone wants done | `requests.md`, via the `work-capture` skill |
 | refined, actionable, ready for an implementer | `backlog.yml`, via `/work-plan` |
 | the current delivery scope | `active-release.md`, via `/work-plan` |
+| a request or work item that is finished with | `requests-done.md` / `backlog-done.yml`, via `/work-plan`'s closeout |
 | a durable record of something shipped | the changelog, git history, tags, tests, code |
 
 If a command or an agent file would have to change to record a project fact, that is the
@@ -72,8 +73,16 @@ signal the fact belongs in the manifest instead.
 When asked to check the work files, or before a planning session on a project last
 touched by hand, verify:
 
-- **Structure** — `requests.md` has the legend and the four H2 sections in order; each
-  request is an H3 with `Key: value` lines, no bullets or nested headings.
+- **Structure** — `requests.md` has the legend and the three H2 sections in order — inbox,
+  refined, deferred/rejected; `requests-done.md` carries a single `## Done`. Each request in
+  either file is an H3 with `Key: value` lines, no bullets or nested headings. A populated
+  `## Done` in `requests.md` is a file written before archiving existed: report it as a drain
+  for the next closeout, not as a structural failure.
+- **Archive coherence** — nothing but `done` appears in `requests-done.md` or
+  `backlog-done.yml`, and nothing `done` remains in `requests.md` or `backlog.yml`. A
+  `partially-done`, `blocked` or `deferred` entry in an archive is a hard finding: those are
+  reviewed every session, and an archived one is invisible from now on. A `done` entry still
+  live is the lapsed-archiving signal, and its fix is the next closeout.
 - **Vocabulary** — every `Type:` appears in `<taxonomy.request_types>`; every work item
   `type` appears in `<taxonomy.work_types>`; every `Priority:` in
   `<taxonomy.priorities>`; every status is valid for its plane.
@@ -92,9 +101,12 @@ touched by hand, verify:
 - **Completion values** — every entry in `Done in:` / `done_in` is a release version or
   `SPIKE: <ITEM-ID>`. Free text such as a bare date is drift: a spike bumps no version, so
   it records the marker instead.
-- **Referential integrity** — every ID in `Work items:` exists in `backlog.yml`; every
-  non-null `source_request` exists in `requests.md`; every name in `suggested_agents` exists in
-  `<agents>` and not in `<inactive_agents>`; every `dependencies` entry resolves.
+- **Referential integrity** — resolve every reference against the live file **and** its
+  archive: every ID in `Work items:` exists in `backlog.yml` or `backlog-done.yml`; every
+  non-null `source_request` exists in `requests.md` or `requests-done.md`; every
+  `dependencies` entry resolves in either. An ID that resolves only in an archive is correct,
+  not dangling — checking the live file alone turns every shipped item into a false finding.
+  Every name in `suggested_agents` exists in `<agents>` and not in `<inactive_agents>`.
 - **Ownership** — compute effective ownership as `owns` minus `excludes`, expanding globs and
   treating a parent path as covering its children. No path may then belong to two agents.
   This is a hard failure, not a warning: overlapping ownership generates two contradictory
@@ -140,8 +152,11 @@ touched by hand, verify:
   perform. Test with `git rev-parse --show-toplevel`, not by looking for a `.git` directory
   beside the manifest: on a monorepo member `.git` is legitimately several levels above, and
   a bare directory check reports no repository on a project that has one.
-- **Hygiene** — flag if `done` items older than the most recent few releases are still
-  present, which means pruning has lapsed. Suggest `/work-prune`.
+- **Hygiene** — two separate signals with two different fixes. `done` items in a live file
+  mean archiving has lapsed; the next closeout drains them. `done` items in an archive older
+  than the most recent few releases mean pruning has lapsed; suggest `/work-prune`. Report
+  the live files' line counts either way — that number is what every session pays to plan on
+  this project, and nothing else surfaces it.
 - **Schema** — `model_version` matches the supported version, *and* the file's shape agrees with
   its own declaration. A mismatch either way is a stop; the fix is `/work-init --upgrade`, which
   migrates the manifest and regenerates the agents in one pass.

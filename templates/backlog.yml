@@ -1,7 +1,11 @@
-# Refined, agent-readable work items.
+# Refined, agent-readable work items that are still in flight.
 #
-# Written by /work-plan. Implementers start here, never from a historical planning
-# document. Acceptance criteria must be strong enough to make that possible.
+# Written by /work-plan. An implementer works from the brief it is given, which quotes
+# this file's acceptance criteria — it does not read this file to find its work.
+# Acceptance criteria must be strong enough to make that possible.
+#
+# Completed items are moved to backlog-done.yml by /work-plan's closeout, so this file
+# stays the size of the live backlog rather than the size of the project's history.
 #
 # Valid type values:     {{WORK_TYPES}}
 # Valid priority values: {{PRIORITIES}}

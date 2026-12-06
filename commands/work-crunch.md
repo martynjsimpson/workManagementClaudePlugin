@@ -212,7 +212,11 @@ still reads `approved` or `in-progress`, the delivery step did not complete its 
 propose straight over a release whose work items were never marked `done` in `backlog.yml`
 and whose requests were never updated. Stop the run and report which command left it there.
 
-Then run `/work-plan`'s closeout on the finished release.
+Then run `/work-plan`'s closeout on the finished release, **including its Step 1c archive**.
+That step is what keeps the live work files from growing across a multi-release run: each
+cycle re-reads them, so a closeout that marks items `done` and leaves them in place makes
+every later cycle more expensive than the one before it. A crunch is the run where skipping
+it compounds.
 
 Then evaluate Step 5 before starting another cycle.
 
@@ -272,6 +276,10 @@ State, in this order:
 6. Any manual cleanup, deploy step, or open pull request left outstanding.
 7. What state the repository and the work files are now in, and the single command that
    makes sense next.
+8. The live work files' line counts at the start of the run and at the end, with how many
+   entries were archived. Across several releases that number is the clearest signal of
+   whether planning is getting cheaper or more expensive, and a crunch is the only place
+   anyone sees several cycles at once.
 
 The run narrative itself is not written to a file, and no new planning file is created for
 it. What shipped is in the changelog, what was parked is in `requests.md`, and what was

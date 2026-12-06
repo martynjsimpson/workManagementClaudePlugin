@@ -6,6 +6,11 @@ tech debt. Requests may be rough; they don't need to be implementation-ready.
 Status here tracks the ask, not delivery — detailed progress lives in `backlog.yml` and
 `active-release.md`.
 
+**This file holds open requests only.** A request whose ask is fully satisfied is moved to
+`requests-done.md` by `/work-plan`'s closeout. `partially-done` stays here under
+`## Refined requests`, because meaningful scope remains and every planning session checks
+it.
+
 | Status | Meaning |
 |---|---|
 | `inbox` | Captured, not yet reviewed. |
@@ -13,7 +18,7 @@ Status here tracks the ask, not delivery — detailed progress lives in `backlog
 | `refined` | Work items exist; none are yet selected for delivery. |
 | `in-active-release` | A derived work item is selected in `active-release.md`. |
 | `partially-done` | Some outcome shipped; meaningful scope remains. Reviewed every planning session — file under `## Refined requests`, and record what's left in `Notes:`. |
-| `done` | The ask is satisfied. |
+| `done` | The ask is satisfied. Closeout moves the entry to `requests-done.md`. |
 | `blocked` | Needs a `Blocked on:` field naming the dependency. Reviewed every planning session. |
 | `deferred` | Parked, no specific dependency. Reviewed only via `/work-review-deferred`. |
 | `rejected` / `duplicate` | Whichever fits. |
@@ -57,12 +62,6 @@ a decision — do it, reject it, or park it against a named trigger.
 ---
 
 ## Refined requests
-
-*(empty)*
-
----
-
-## Done
 
 *(empty)*
 

@@ -12,8 +12,10 @@ manifest at `<paths.work>/project.yml`. Refuse to proceed if it is missing.
 
 ## Step 1 — Read scope and safety-check
 
-Read `<paths.work>/active-release.md` for the selected work items, then look up each
-item's `type` in `<paths.work>/backlog.yml`.
+Read `<paths.work>/active-release.md` for the selected work items, then look up **only those
+IDs** in `<paths.work>/backlog.yml` for each item's `type` and investigation question —
+locate each ID and read its entry rather than reading the file. Never read
+`backlog-done.yml`; a release selects no completed work.
 
 **Stop if any selected item is not a spike.** Report:
 
@@ -45,7 +47,11 @@ spike concerns a cross-cutting or architectural question. Only names in `<agents
 **Brief it** with:
 
 - the spike ID and title;
-- the full investigation question, and every specific sub-question the release records;
+- the full investigation question, and every specific sub-question the release records,
+  **quoted rather than cited** — you have already read both files, and the brief is what you
+  read them for. Tell the agent plainly that the brief is authoritative and it is not to read
+  `backlog.yml` or `active-release.md` to reconstruct the question. Where it reports that it
+  had to, that is a fault in this brief: record it under `## Deferred items for PM`;
 - the output path: `<paths.spikes>/<ITEM-ID>.md`;
 - the required structure — a `## Findings` section and a `## Recommendations` section;
 - the standard for recommendations: specific enough that the PM can write follow-on
@@ -108,8 +114,11 @@ app.
   is what anything outside this session reads.
 - Do not write application code. A spike that produces code is not a spike.
 - Do not bump a version or update `<paths.changelog>`.
-- Do not edit `<paths.work>/backlog.yml` or `<paths.work>/requests.md` — `/work-plan`
-  closes those out.
+- Do not edit `<paths.work>/backlog.yml`, `<paths.work>/requests.md`,
+  `<paths.work>/requests-done.md` or `<paths.work>/backlog-done.yml` — `/work-plan`
+  closes those out and archives them.
+- Do not read `backlog.yml` whole, or `backlog-done.yml` at all. Look up the selected IDs.
+- Do not brief a spike by pointing at a file. Quote the question.
 - Do not edit `<paths.work>/project.yml`.
 - Do not accept a document missing either required section, or one whose recommendations
   are not numbered.

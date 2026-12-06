@@ -53,7 +53,7 @@ work is not reported as this project's:
 - **Clean:** continue, and tell the user that everything this command writes will therefore
   show as a reviewable diff they can discard wholesale.
 - **Dirty:** stop. List the uncommitted paths and say why this matters — this command writes
-  a manifest, up to five scaffold files, and one file per agent, and without a clean
+  a manifest, up to six scaffold files, and one file per agent, and without a clean
   baseline there is no way to separate its output from work in progress. Offer to continue
   anyway only if the user explicitly asks, and record that they were warned.
 
@@ -131,8 +131,10 @@ Look for an existing manifest using the discovery order in
   and what it configures, then ask whether to (a) regenerate the agent files from it, (b)
   validate the work files against it, or (c) stop. Do not overwrite a manifest that already
   exists.
-- **Manifest exists, current schema, `--repair` or `--upgrade` passed:** skip to Step 5,
-  regenerating agents and re-validating without touching the manifest. Note that this only
+- **Manifest exists, current schema, `--repair` or `--upgrade` passed:** create any missing
+  work file per Step 4 — on a project set up before archiving existed, `requests-done.md`
+  and `backlog-done.yml` will both be absent — then go to Step 5, regenerating agents and
+  re-validating without touching the manifest. Note that this only
   regenerates files carrying the `generated-by` marker. On a first adoption no file carries
   one, so it will correctly skip every hand-written agent — say so explicitly rather than
   reporting a silent no-op, because the expected outcome was regeneration.
@@ -476,8 +478,17 @@ Then create, only where the file does not already exist:
 - `<paths.work>/requests.md` from `${CLAUDE_PLUGIN_ROOT}/templates/requests.md`
 - `<paths.work>/backlog.yml` from `${CLAUDE_PLUGIN_ROOT}/templates/backlog.yml`
 - `<paths.work>/active-release.md` from `${CLAUDE_PLUGIN_ROOT}/templates/active-release.md`
+- `<paths.work>/requests-done.md` from `${CLAUDE_PLUGIN_ROOT}/templates/requests-done.md`
+- `<paths.work>/backlog-done.yml` from `${CLAUDE_PLUGIN_ROOT}/templates/backlog-done.yml`
 - `<paths.work>/README.md` from `${CLAUDE_PLUGIN_ROOT}/templates/work-README.md`
 - `<paths.spikes>/` as a directory — but see the check below first
+
+The two archive files are created empty and stay empty until the first closeout. Create them
+anyway rather than leaving closeout to invent them: the structure of a work directory is
+stated by what is in it, and a file whose shape is improvised the first time it is needed is
+the drift this command exists to prevent. On `--repair` or `--upgrade`, create either one
+that is missing — that is the whole of the migration for a project adopting this version,
+since no manifest key changed.
 
 Substitute manifest values into every template placeholder. Generate the `requests.md`
 legend from the manifest's status set and type vocabulary rather than copying a fixed
@@ -627,7 +638,7 @@ skill to start capturing requests.
 
 ## Constraints
 
-- Write only to: the manifest; the four work scaffold files; the generated agent files; the
+- Write only to: the manifest; the six work scaffold files; the generated agent files; the
   `stack` and `domain_rules` files you extract into; `<paths.changelog>` if creating it; and
   the version fields listed in `<version.file>` / `<version.mirrors>` if
   initialising them. Nothing else.

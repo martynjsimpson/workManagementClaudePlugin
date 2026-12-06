@@ -54,16 +54,32 @@ release branches are slugged and `<version.tag_template>` exists.
 <paths.work>/
   project.yml         <- the manifest; the only project-specific file
   README.md           <- operating guide for humans and agents
-  requests.md         <- human-friendly intake
-  backlog.yml         <- refined, agent-readable work items
+  requests.md         <- human-friendly intake, open requests only
+  backlog.yml         <- refined work items still in flight
   active-release.md   <- the single current delivery scope
+  requests-done.md    <- archive: satisfied requests
+  backlog-done.yml    <- archive: completed work items
 
 <paths.spikes>/
   <ITEM-ID>.md        <- one file per spike work item
 ```
 
+**The two archive files are not read during planning or delivery.** They exist so the
+three live files stay the size of the live work rather than the size of the project's
+history — see "Archiving completed work" below.
+
 Agents must not create new planning files, phase files, or side-car backlogs without
 human approval. Agents must not read superseded planning documents by default.
+
+**An agent works from its brief, not from the work files.** A brief written by
+`/work-release` or `/work-spike` carries the work item ID and title, the resolved paths,
+the acceptance criteria quoted from `backlog.yml`, the architectural constraints and the
+condition of done — it is complete by construction. An agent that re-reads `backlog.yml`
+and `active-release.md` to find work it was already given is paying twice for the same
+facts, and on a release running three agents in parallel the orchestrator pays for it
+four times over. Read a work file only when the brief is genuinely incomplete, and say so
+when you do, because an incomplete brief is a fault in the briefing command rather than a
+gap for the agent to quietly fill.
 
 ## Requests
 
@@ -74,13 +90,17 @@ one without thinking about tickets, agents, releases, or architecture.
 `requests.md` has a fixed structure:
 
 1. **Legend** — the valid statuses and what each means. Always at the top.
-2. **Four H2 sections, in this order:**
+2. **Three H2 sections, in this order:**
    - `## Inbox / needs refinement`
    - `## Refined requests`
-   - `## Done`
    - `## Deferred / rejected`
 3. **Each request** is an H3 heading carrying the request ID, followed by plain
    `Key: value` lines — not bullets, not a table, not YAML frontmatter.
+
+A satisfied request is not one of those three: it moves to `requests-done.md`, which
+carries a single `## Done` section. A `requests.md` still holding a populated `## Done`
+section was written against an earlier version of this model; closeout drains it, as
+"Archiving completed work" describes.
 
 ```text
 ### <request_prefix>-001
@@ -134,7 +154,7 @@ problem rather than the voice of the person who has to decide about it.
 | `refined` | One or more work items exist, but none are currently selected for delivery. |
 | `in-active-release` | One or more derived work items are selected in `active-release.md`. |
 | `partially-done` | Some of the outcome has shipped, but meaningful scope remains. Reviewed every planning session — see below. |
-| `done` | The intended outcome is satisfied. |
+| `done` | The intended outcome is satisfied. Closeout moves the entry to `requests-done.md`. |
 | `blocked` | Cannot proceed until a named dependency resolves. **Must** carry `Blocked on:`. Reviewed every planning session. |
 | `deferred` | Valid but deliberately parked with no specific dependency. **Not** surfaced automatically; reviewed only on request. |
 | `rejected` | Out of scope or deliberately not pursued. |
@@ -148,7 +168,8 @@ remaining scope has nowhere to live and gets lost. `/work-plan` checks every
 `partially-done` request each session and drafts a fresh `## Inbox / needs refinement`
 request for the remaining scope once it is not already covered by an existing request
 or work item; nothing else revisits it. A `partially-done` request belongs in `##
-Refined requests` — filing it under `## Done` hides it from that check.
+Refined requests` in the live file — archiving it as done, or filing it under a legacy
+`## Done` heading, hides it from that check for good.
 
 ## Work items
 
@@ -216,7 +237,8 @@ in-progress        needs-test           blocked   done   deferred
 
 - `blocked` **requires** a `blocked_on` field naming the dependency.
 - `deferred` must **not** carry `blocked_on`. If there is a dependency, use `blocked`.
-- `done` carries completion metadata in `done_in`, never encoded in the status value.
+- `done` carries completion metadata in `done_in`, never encoded in the status value, and
+  closeout moves the item to `backlog-done.yml`.
 
 ## Status boundaries
 
@@ -445,9 +467,60 @@ undone. An abandonment note must state why, what was not delivered, what must ha
 before re-proposing, and any manual cleanup required (stale changelog entries, database
 state). It is processed at the start of the next planning session.
 
+## Archiving completed work
+
+Completion happens in two moves, and they are deliberately separate:
+
+1. **Archive**, at closeout, immediately and without asking. A satisfied request moves
+   from `requests.md` to `requests-done.md`; a `done` work item moves from `backlog.yml`
+   to `backlog-done.yml`. Nothing is deleted and nothing leaves the repository.
+2. **Prune**, later, via `/work-prune`, which removes archived items whose delivery is
+   confirmed present in the durable record. This is the destructive step, and it stays
+   behind a human's approval.
+
+**Archiving is what keeps the live files the size of the live work.** The three live files
+are read at the start of every planning session and consulted through every release, so
+their size is a per-session cost paid on every project, for ever. The items that
+accumulate in them are overwhelmingly finished: a backlog where four items in five are
+`done` costs five times what the live work costs to read, and every one of those reads
+buys nothing, because no command selects from `done`. Pruning alone does not solve this,
+because pruning is correctly gated on a durable-record check and a human's approval, and
+so it happens rarely or never.
+
+Separating the two moves is what makes each one safe to get right. The archive move is
+cheap, reversible and needs no judgement, so it can be automatic. The prune is neither,
+so it stays manual.
+
+**The archive files are read only for history**: `/work-prune`'s cutoff and
+changelog verification, a conformance check resolving a reference, a duplicate scan
+reaching for whether something was already asked and answered, and a human asking what
+happened to an item. No planning, refinement, scoping or implementation step reads them.
+
+Three consequences follow, and all three are load-bearing:
+
+- **ID allocation reads both halves.** The next request or work item ID is one above the
+  highest that exists in the live file *or* its archive. Archiving does not free an ID,
+  and reusing one makes old commit history and old `Done in:` values ambiguous.
+- **Referential integrity spans both halves.** A live work item's `dependencies`, a
+  request's `Work items:` line and a work item's `source_request` all resolve against
+  live plus archive. An ID that resolves only in an archive is correct, not dangling.
+- **`partially-done` and `deferred` never archive.** Both are live by definition: one has
+  scope remaining that `/work-plan` checks every session, the other is surfaced by
+  `/work-review-deferred`. So are `rejected` and `duplicate` requests, which stay in
+  `## Deferred / rejected` — they are short, and the section is where someone looks to ask
+  whether a thing was already turned down.
+
+**A file written against an earlier version of this model is drained, not swept.** A
+`requests.md` carrying a populated `## Done` section, or a `backlog.yml` carrying `done`
+items, is migrated by the next closeout that touches it: move those entries to the
+archive, remove the now-empty `## Done` heading from `requests.md`, and report how many
+moved. This is the one case where moving entries the current session did not close out is
+correct, because the move is mechanical, loses nothing, and the alternative is paying for
+them on every session until someone remembers to run a command.
+
 ## Completion and pruning
 
-This model is an operating model for live work, not a historical archive. Completed items
+This model is an operating model for live work, not a historical archive. Archived items
 are pruned once their outcome is recorded somewhere durable.
 
 **What counts as the durable record depends on `<vcs.system>`.**
@@ -461,8 +534,7 @@ merely tidy: once an item is removed from `requests.md`, if it was not written i
 changelog, the information is gone. Prune conservatively, and never without confirming the
 changelog entry exists first.
 
-Completed requests and work items may remain briefly after a release, then should be
-pruned. Prune when:
+Prune from the archive files, which is where completed items live. Prune when:
 
 - a request has `Status: done` and all `Done in:` versions are older than the cutoff;
 - a work item has `status: done` and all `done_in` versions are older than the cutoff;
@@ -476,16 +548,23 @@ and referential checks as anything else. Do not report its missing changelog ent
 a spike correctly has none.
 
 Never prune `partially-done`, `deferred`, `blocked`, `needs-audit`,
-`needs-refinement`, `ready`, or `in-active-release` items.
+`needs-refinement`, `ready`, or `in-active-release` items. None of those can reach an
+archive file in the first place, so an archive holding one is a closeout bug to report
+rather than a prune candidate to skip.
 
-If `requests.md` has grown past a few hundred lines of `done` entries, pruning has
-lapsed. That is a maintenance signal, not a normal state.
+If a *live* file holds `done` entries, archiving has lapsed — the next closeout drains
+them. If an *archive* file has grown past a few hundred entries, pruning has lapsed.
+Both are maintenance signals rather than normal states, and they have different fixes.
 
 ## Rules
 
-1. `requests.md` is for rough human intake.
-2. `backlog.yml` is for refined, agent-readable work.
+1. `requests.md` is for rough human intake, open requests only.
+2. `backlog.yml` is for refined, agent-readable work still in flight.
 3. `active-release.md` is the only current delivery scope.
+3a. Completed items are archived to `requests-done.md` / `backlog-done.yml` at closeout,
+   and nothing reads those files to plan, scope or implement.
+3b. An agent works from its brief. Reading a work file to find work it was already
+   given is paying twice for the same facts.
 4. There is no batch or slice concept.
 5. Completion metadata is separate from status (`Status: done` + `Done in:`).
    Provenance is likewise its own field: exactly one of `source_request` / `source_release`

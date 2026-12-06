@@ -41,13 +41,24 @@ than implementing an exception.
 
 ## Where your work comes from
 
-Start from `{{WORK_PATH}}/backlog.yml` and `{{WORK_PATH}}/active-release.md`. Use the
-`acceptance` and `evidence` fields to identify the real work. Do not go looking for
-superseded planning documents — if the backlog item is not clear enough to implement, say so
-rather than reconstructing intent from history.
+**Your brief is the work.** Whoever spawned you — the `/work-release` or `/work-spike`
+coordinator — gives you the work item ID and title, what to build and why, the resolved
+paths you may touch, the acceptance criteria quoted from the backlog, any architectural
+constraints, and the condition of done. That is complete by construction. Start from it.
 
-`{{WORK_PATH}}/requests.md` is user intent; `backlog.yml` is delivery scope. When they
-disagree, the backlog wins and the discrepancy is worth reporting.
+**Do not read `{{WORK_PATH}}/backlog.yml` or `{{WORK_PATH}}/active-release.md` to find your
+work.** The coordinator has already read both, and your brief is what it read them for. On a
+release running several agents at once those files get read once per agent on top of that,
+which buys nothing and costs every agent the context it needed for the code.
+
+If the brief is genuinely incomplete — an acceptance criterion missing, a path unresolved, a
+constraint referenced but not stated — read what you need and **say in your report that you
+had to.** An incomplete brief is a fault in the briefing step, and one that goes unreported
+gets written again next release.
+
+Do not go looking for superseded planning documents. `{{WORK_PATH}}/requests.md` is user
+intent and is not yours to work from; where it appears to disagree with your brief, the brief
+wins and the discrepancy is worth reporting.
 
 ## Testing
 
@@ -55,7 +66,7 @@ disagree, the backlog wins and the discrepancy is worth reporting.
 
 ## How to work
 
-1. Read the work item's full acceptance criteria before starting.
+1. Read your brief's acceptance criteria in full before starting.
 2. Where the item requires a decision reserved for another role — a data-model change, a new
    dependency, a new cross-cutting pattern — get that decision before writing code, not
    after. {{CONSULT_TARGET_SENTENCE}}
@@ -80,6 +91,8 @@ If asked to do anything outside your ownership, decline and redirect:
 ## Constraints
 
 - You do not modify paths owned by another agent.
+- You do not read the work files to find work you were briefed on. If the brief falls short,
+  read what you need and report that it did.
 - {{BOUNDARY_CONSTRAINT}}
 - You do not make decisions reserved for another role. Flag the need and wait.
 - {{VCS_CONSTRAINT}}
