@@ -280,3 +280,46 @@ The rule has a reporting obligation attached, which is what keeps it honest: an 
 finds its brief incomplete reads what it needs and **says so**. That makes an incomplete
 brief visible as a fault in the briefing step, where it can be fixed once, instead of a gap
 every agent quietly fills for ever.
+
+## Startup reads are separated from consulted references
+
+`config-resolution.md` is read by every command and skill before anything else happens, so
+every line in it is paid for on every invocation for ever. It had grown to hold four things
+only some steps need: the release-stage tables, the git scoping protocol, tag rendering, and
+the degraded-mode exemption that only `work-capture` can use. A planning session was reading
+all four to use none of them.
+
+Those moved to `config-reference.md`, read at the step that needs them. What stayed is what
+resolving a manifest actually requires: discovery, the schema gate, the required fields, the
+two roots and the path rules, and the protocol for reading the work files.
+
+`model.md` went the other way for the same reason. It was read at Step 0 by `/work-plan`,
+`/work-crunch`, `/work-ingest` and `/work-init` "for the field schemas and status
+vocabularies" — but each of those needs a different small part of it, and between them they
+were paying for the pruning rules, the spike rules and the manifest schema every session. So
+each command now carries the vocabulary it actually acts on, inline, and `model.md` is
+consulted by section when a question arises. It remains the authority; it is no longer a
+startup cost.
+
+The same logic applies to `project.primary_reference`. `/work-plan` read the whole PRD before
+planning anything; it now reads the headings and opens the sections the work in front of it
+points at. A planning session touches a handful of a product document's sections, and reading
+the rest spends the session's context on areas nothing under refinement belongs to.
+
+## Rationale lives with the decision, not in the instruction
+
+A command file is read in full every time it runs, so prose in it should change what the
+session does. Explaining *why* a rule exists usually does not — that belongs here, where it
+is read by a person deciding whether the rule is right.
+
+`/work-release` carried several paragraphs of justification for rules stated plainly a line
+above them, and a Constraints block that restated most of the file a second time. Those were
+cut: the rationale moved here or went, and Constraints is now labelled as a checklist of the
+rules above rather than a second specification, with the step authoritative where the two
+appear to disagree.
+
+The cut stopped where rationale is the instruction. `/work-crunch`'s Step 1 warnings are
+text the command has to say out loud to the human before an unattended run, and `/work-plan`'s
+explanation of why a deferred finding is not a request is what makes the triage come out
+right. Neither is restatement, and shortening either would change the output. "Minimal" is
+not "short".

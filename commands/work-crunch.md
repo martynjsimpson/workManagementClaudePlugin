@@ -24,8 +24,12 @@ the verification bar. This command adds guardrails around them; it removes none.
 Follow `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/config-resolution.md`. Read the
 manifest at `<paths.work>/project.yml`. Refuse to proceed if it is missing.
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/model.md` for the field schemas
-and status vocabularies.
+**Do not read `model.md` here.** This command writes no request and no work item: it reads
+`active-release.md`'s status line to pick an entry point, counts work item statuses to decide
+when to stop, and otherwise drives `/work-plan`, `/work-release` and `/work-spike`, each of
+which carries what it needs. The statuses this command itself acts on are `ready`,
+`needs-audit` and `shippable-candidate` for the backlog, and the active-release values in
+Step 3's table. Consult `model.md` if a run turns up something those do not cover.
 
 ## Step 1 — Compatibility check
 

@@ -16,7 +16,24 @@ Follow `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/config-resolution.md`
 manifest at `<paths.work>/project.yml`. Refuse to proceed if it is missing — run `/work-init`
 first.
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/model.md` for the request format.
+Everything this command writes is a request at `Status: inbox`, in one format — an H3
+heading carrying the ID, then plain `Key: value` lines, no bullets and no YAML:
+
+```text
+### <request_prefix>-NNN
+Request ID: <request_prefix>-NNN
+Title: <effect, not mechanism — readable without opening the code>
+Type: <one of taxonomy.request_types>
+Status: inbox
+Priority: <one of taxonomy.priorities>
+Summary: <the ask, standing alone; the question last where it asks one>
+Notes: <optional — mechanism, evidence, provenance>
+Source: <the document or file this came from>
+```
+
+That is the whole of the schema this command needs, so it is stated here rather than read
+in. `model.md` holds the other field schemas and the full request-voice rules — consult it
+if a candidate does not fit the block above.
 
 **Preflight per `<vcs.system>`:**
 

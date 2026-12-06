@@ -6,8 +6,10 @@ argument-hint: "[--dry-run] [--repair|--upgrade]"
 Set this repository up to use the work-management model. Everything project-specific ends
 up in one manifest; the commands and this plugin stay untouched.
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/model.md` before writing
-anything, so the scaffolded files match the model exactly.
+The scaffold files are copied from `${CLAUDE_PLUGIN_ROOT}/templates/`, which carry the
+model's formats already — so there is nothing to reconcile and no need to read `model.md`
+to write them. Read it when Step 6's conformance pass finds something you have to judge, or
+when an existing work file disagrees with its template.
 
 This command runs against repositories that already have work in them. Treat existing
 content as the thing to be protected, not as an obstacle.
@@ -42,9 +44,9 @@ directory this command is running in.
 
 Carry the answer through the whole session. Where `scope.root` will be set, **every survey,
 every scan and every git command below is scoped to the project root** — read the two-roots
-and VCS-scoping sections of
-`${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/config-resolution.md` now rather than
-improvising the scoping per step.
+section of `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/config-resolution.md` and the
+VCS-scoping protocol in `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/config-reference.md`
+now rather than improvising the scoping per step.
 
 **If it is a git repository**, check the working tree is clean with `git status --porcelain`
 — scoped to the project root where `scope.root` will be set, so another member's uncommitted
@@ -283,7 +285,7 @@ Cover, in this order:
    vocabulary that would immediately fail validation.
 6. **Release stages.** If Step 0 found a git repository, settle `<vcs.stages>` — the six
    things a release does, each saying separately whether it happens and who does it. Read
-   the release-stages section of `config-resolution.md` before asking, so the vocabulary and
+   the release-stages section of `config-reference.md` before asking, so the vocabulary and
    the validity rules are in hand.
 
    **Do not ask six questions.** Offer named shapes and let one answer write all six fields,
@@ -311,7 +313,7 @@ Cover, in this order:
    adopts, not a sub-agent — `agent` names who acts, the AI rather than them, and never
    authorises spawning a sub-agent for it.
 
-   **Validate before writing.** Run the whole validity table from `config-resolution.md`
+   **Validate before writing.** Run the whole validity table from `config-reference.md`
    against whatever they chose, and report every failure at once. Flag interleaved ownership —
    an `agent` stage between two `human` ones — as a session that will stall mid-release rather
    than as an error; it is legitimate, and the cost is worth knowing now.

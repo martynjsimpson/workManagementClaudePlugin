@@ -63,6 +63,43 @@ the release workflow, tags a GitHub Release.
   is what every session pays to plan on the project, and nothing in the model surfaced it
   before — which is most of why archiving never happened.
 
+- **What every command reads at startup is now separated from what it consults per step.**
+  `config-resolution.md` is read before anything else happens, by every command and skill, so
+  every line in it is paid for on every invocation. It had grown to carry four things only
+  some steps need — the release-stage tables, the git scoping protocol, tag rendering, and the
+  degraded-mode exemption only `work-capture` can use. Those move to a new
+  `config-reference.md`, read at the step that needs them, and the startup file drops from 385
+  lines to 218. What stayed is what resolving a manifest requires: discovery, the schema gate,
+  the required fields, the two roots and the path rules.
+
+- **`model.md` is now consulted by section rather than read at Step 0.** `/work-plan`,
+  `/work-crunch`, `/work-ingest` and `/work-init` each read it in full "for the field schemas
+  and status vocabularies", and between them were paying for the pruning rules, the spike
+  rules and the manifest schema every session to use a fraction of it. Each command now
+  carries the vocabulary it actually acts on inline — `/work-plan` the two status lists and
+  the four distinctions a paraphrase gets wrong, `/work-ingest` the request block it writes —
+  and `/work-init` reads it only when conformance turns up something to judge. `model.md`
+  remains the authority and is unchanged as a reference; it is no longer a startup cost.
+
+- **`/work-plan` reads the product truth source by section.** It read
+  `<project.primary_reference>` whole "before planning any work" — on a real project, one of
+  the largest files in the repository, for a session that touches a handful of its sections.
+  It now reads the headings and opens only the sections the work in front of it points at,
+  via a request's `Source:` or a work item's `evidence`. A request that cannot be placed
+  against any section is the finding, not a reason to re-read. The generated
+  product-manager agent carries the same instruction.
+
+- **`/work-release` says each thing once.** It carried paragraphs justifying rules stated
+  plainly a line above them, and a Constraints block restating most of the file a second time.
+  The rationale moved to `DESIGN.md` or went, and Constraints is now labelled as a checklist
+  of the rules above, with the step authoritative where the two appear to disagree. No
+  instruction was removed or reworded.
+
+  The cut deliberately stopped where rationale **is** the instruction. `/work-crunch`'s Step 1
+  warnings are text the command has to say to the human before an unattended run, and
+  `/work-plan`'s explanation of why a deferred finding is not a request is what makes the
+  triage come out right. Both are untouched.
+
 ## [1.6.1] - 2026-09-05
 
 ### Fixed

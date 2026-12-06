@@ -22,6 +22,13 @@ The product truth source is **`{{PRIMARY_REFERENCE}}`**. Align all planned work 
 it is silent, make a reasoned decision and record it in the request's `Notes:` — do not leave
 the ambiguity for an implementer to discover mid-build.
 
+**Read it by section.** Read its headings, then open only the sections the work in front of
+you points at — a request's `Source:`, a work item's `evidence`, or the subject matter you are
+refining. It is one of the largest files in the repository and a session touches a few of its
+sections; reading it end to end spends your context on product areas nothing under refinement
+belongs to. Where a request cannot be placed against any section, that is the finding — say
+the reference is silent on it rather than re-reading the document.
+
 ## The model
 
 The work-management model, its file formats, and its status vocabularies are defined by the

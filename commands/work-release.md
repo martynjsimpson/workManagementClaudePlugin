@@ -72,9 +72,6 @@ Otherwise propose `release/<project-slug>-<version>`, where `<project-slug>` is
 `<project.name>` lower-cased with non-alphanumerics collapsed to single hyphens — so a
 project named "InfoSec Central" releasing 0.15.0 gives `release/infosec-central-0.15.0`.
 
-The project slug is in the name deliberately. A manifest can sit inside a monorepo holding
-several independently versioned apps, where a bare `release/0.15.0` says nothing about which
-app it belongs to and will eventually collide with another app's identical number.
 
 Where `<version.scheme>` is `none` there is no number to use, so fall back to
 `release/<project-slug>-<work-item-ids>`, lower-cased and hyphen-joined.
@@ -116,25 +113,20 @@ Follow `<vcs.stages.branch>`:
 
   **Then verify it**, unless the repository is unreachable — `git rev-parse --abbrev-ref HEAD`
   against the name they confirmed. This is the first human→agent boundary in the release and
-  the agent is about to write files onto that branch; confirming it exists is not distrust,
-  it is the difference between a release landing on the intended branch and landing wherever
-  the repository happened to be sitting.
+  the agent is about to write files onto that branch.
 - **`agent`** — create the branch from the current `HEAD` and check it out. Do not check
   out or pull the default branch first: `HEAD` is where the human left the repository, and
   overriding that choice is the assumption Step 2 exists to avoid.
 
   **Report the base as a resolved ref, not as "the current branch".** Name the branch `HEAD`
-  was on and its short SHA — `cut from main @ a1b2c3d` — so what this release is built on is
-  on the record rather than implied. Whoever reads this later cannot re-derive it: `HEAD` has
-  moved by then.
+  was on and its short SHA — `cut from main @ a1b2c3d`. Whoever reads this later cannot
+  re-derive it, because `HEAD` has moved by then.
 
-  **If the base is itself a release branch, say so explicitly.** That happens whenever a
-  previous release left the repository on its own branch — which is the normal state when no
-  `merge` or `pull_request` stage is active, and the usual case across a `/work-crunch` run.
-  The consequence is worth one line: this release will contain the previous one's work, and
-  merging this branch later brings that along too. It is not an error and not something to
-  correct silently by switching branches; it is a fact about what is being built that the
-  human should see now rather than discover at merge time.
+  **If the base is itself a release branch, say so explicitly**, in one line: this release
+  will contain the previous one's work, and merging this branch later brings that along too.
+  That is the normal state when no `merge` or `pull_request` stage is active, and the usual
+  case across a `/work-crunch` run. It is not an error and not something to correct silently
+  by switching branches.
 
 **A repository that cannot be reached is not a failure here.** Where a session is sandboxed to
 a subdirectory, `.git` sits above that fence and git reports `not a git repository` rather than
@@ -145,18 +137,14 @@ have been created, which is a real stop.
 
 Once the branch exists — whoever made it — confirm the working tree before continuing.
 **Scope the check to the project root** per the VCS-scoping protocol in
-`config-resolution.md`:
+`config-reference.md`:
 
 ```
 git status --porcelain -- <project root>
 ```
 
-Where `<scope.root>` is set this is not a nicety. A repository holding several apps reports
-another member's uncommitted work as dirt, and on a machine where the same monorepo is checked
-out twice — one clone per app — that other member is very likely being edited right now. An
-unscoped check turns a clean-tree precondition into a blocker nobody in this session can clear.
 Add any `<scope.writes_outside>` paths to the pathspec, since those are this release's to
-change too.
+change too. Where `<scope.root>` is set this is not optional — see `config-reference.md`.
 
 **Say what a dirty result means.** Uncommitted paths in `<paths.work>` beyond the three files
 Step 2b commits, or in the agent roster directory, are almost always a `/work-init` or
@@ -186,12 +174,8 @@ command when `<scope.root>` is set.** Each one stages whatever another member ha
 in the tree, and the result is a release commit carrying another app's half-finished work
 under this app's version number. Name every path.
 
-They are usually dirty here because `/work-plan` wrote them and planning does no committing
-of its own: the proposal, the refined work items and their request statuses are sitting
-uncommitted, and the branch just cut in Step 2a carried them across. Committing them now
-puts the release's starting position on the record as its own commit, so the version bump
-that follows reads as a version bump rather than arriving buried in a pile of planning
-changes. **Committing these files is not editing them** — the constraint against editing
+They are usually dirty because `/work-plan` wrote them and planning does no committing of its
+own. **Committing these files is not editing them** — the constraint against editing
 `backlog.yml` and `requests.md` stands, and committing the PM's work is not a breach of it.
 
 **From here on, commit these files whenever they change, at the point they change.** Every
@@ -209,28 +193,20 @@ being interrupted, along with the branch name from Step 2a where there is one.
 **Write the version.** If `<version.file>` is set, write the new version there and to every
 path in `<version.mirrors>`.
 
-- Write to those paths and only those. An empty `mirrors` list is a deliberate statement that
-  member versions are independent, so finding other version-bearing files in the tree is not
-  licence to update them. If you think a file outside the list should be included, say so and
-  let the human amend the manifest — do not decide it mid-release.
+- Write to those paths and only those. An empty `mirrors` list is a deliberate statement
+  that member versions are independent. If you think a file outside the list should be
+  included, say so and let the human amend the manifest — do not decide it mid-release.
 - **Confirm each resolved path is inside the project root** before writing it, or matches an
   entry in `<scope.writes_outside>`. A `mirrors` entry that escapes the boundary is a
-  misconfiguration to report, not a write to perform: on a monorepo it means this release is
-  about to renumber another app.
-- Report every file changed, with its old and new value. On a workspace monorepo a partial
-  bump is a confusing state to inherit.
-- **Note the previous value explicitly in your report.** The version is bumped before the
-  work is verified, so if this release is later abandoned that value is what has to be
-  restored. Under `<vcs.system>` `none` there is no diff to consult, and your report is the
-  only record of it.
+  misconfiguration to report, not a write to perform.
+- Report every file changed, with its old and new value.
+- **Note the previous value explicitly in your report.** The bump happens before the work is
+  verified, so that value is what an abandonment restores — and under `<vcs.system>` `none`
+  your report is the only record of it.
 
 If `<version.file>` is null, there is nothing to write — the version is expressed as a tag at
 ship time. Say so, and carry the confirmed number forward to Step 7.
 
-Writing here rather than at ship time is deliberate: everything built, run, or tested during
-this session then already carries the version it will ship as. Bumping at the end means every
-artefact produced during the release claims the previous version, which is confusing to debug
-later and actively misleading if anyone installs a build mid-session.
 
 Set `Status: in-progress`.
 
@@ -240,12 +216,8 @@ and `active-release.md` — which now carries the version, the branch and the ne
 nothing else. Do this before spawning a single agent, so that no implementer's work can land
 in the same commit.
 
-That commit is the release's anchor. It is the first change on the branch that belongs to
-the release rather than to planning, so it is what a rollback rewinds to and what a bisect
-lands on, and the whole point is defeated if it is mixed in with the work it precedes. It
-also makes the abandonment path cheap: the previous version is one `git revert` away rather
-than a value to be recovered from a session report, which matters because the bump happens
-before the work is verified and an abandoned release must not leave it standing.
+That commit is the release's rollback anchor, which requires it to be both isolated and
+first. `DESIGN.md` has why.
 
 Where `<version.file>` is null there is no bump to commit, but commit `active-release.md`
 anyway — the status transition still has to reach the repository.
@@ -392,13 +364,13 @@ instruction rather than stopping once per stage, and where an `agent` stage sits
 this shape in Step 2; do not spring a different one on them now.
 
 **Verify at every human→agent boundary** per the verification table in
-`config-resolution.md`. The next stage builds on the last, and an agent tagging a merge that
+`config-reference.md`. The next stage builds on the last, and an agent tagging a merge that
 never happened produces a tag pointing at the wrong tree.
 
 0. **Render the tag name, and check it before you use it.** Skip entirely when
    `<vcs.stages.tag>` is `none`. Build it from
    `<version.tag_template>` per the tag rules in
-   `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/config-resolution.md`. Then, in one
+   `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/config-reference.md`. Then, in one
    report before any tagging happens:
 
    - Where `<scope.root>` is set and `<version.tag_template>` is null, warn that this release
@@ -434,36 +406,30 @@ never happened produces a tag pointing at the wrong tree.
 4. **`merge` or `pull_request`** — whichever is active; never both.
 
    **`merge`** — merge the release branch into the branch it was cut from, `--no-ff` so the
-   release stays visible in history. **Fetch the base first**, and say whether it had moved:
-   where the same repository is checked out more than once — a second clone, or a
-   `git worktree`, which is the usual arrangement when two of its apps are worked in parallel
-   — this checkout's copy of the base can be well behind, and merging onto a stale ref quietly
-   produces a release built on a tree nobody has. If the base is not one you can merge into,
-   stop and hand the merge over rather than forcing it. Then apply `<vcs.delete_branch>`:
+   release stays visible in history. **Fetch the base first**, and say whether it had moved —
+   where the same repository is checked out more than once this checkout's copy can be well
+   behind. If the base is not one you can merge into, stop and hand the merge over rather
+   than forcing it. Then apply `<vcs.delete_branch>`:
    remove the release branch under `after-merge`, leave it under `never`.
 
    **`pull_request`** — open it into the branch the release was cut from (`gh pr create` if
    available; otherwise give the human the title, body and branch name). Record that it is
    open.
 
-   **Under `human`, this is where most releases stop.** A merge you do not control has a
-   timing you do not control. Say the release is not finished until it lands, leave
-   `Status: ready-for-release`, and say that re-running `/work-release` after the merge picks
-   up at the tag stage. That is what makes a `human`-owned integration defer the tag without
-   any separate timing field: tagging comes after integration, so it waits for it.
+   **Under `human`, this is where most releases stop.** Say the release is not finished
+   until it lands, leave `Status: ready-for-release`, and say that re-running `/work-release`
+   after the merge picks up at the tag stage.
 
 5. **`tag`.** Create the tag with the name rendered in step 0, from the number confirmed in
    Step 2, and push it if `push` is active.
 
-   **Never tag before an active `pull_request` has merged**, whoever owns the stages. A tag
-   created at PR time points at a commit that may never reach the base, or that a squash or
-   rebase rewrites out from under it. This is not configurable.
+   **Never tag before an active `pull_request` has merged**, whoever owns the stages. This
+   is not configurable.
 
-   Under `human`, give the literal rendered tag — `toolA/v1.2.3`, not "tag the release". That
-   string is the whole of what `<version.tag_template>` exists to get right, and a handoff
-   that leaves it to be reconstructed is where a repository-global `v1.2.3` gets created by
-   hand on a monorepo. Where the template is null and `<scope.root>` is set, say that too, so
-   they can decide whether the bare name is what they want.
+   Under `human`, give the literal rendered tag — `toolA/v1.2.3`, not "tag the release". A
+   handoff that leaves that string to be reconstructed is where a repository-global `v1.2.3`
+   gets created by hand on a monorepo. Where the template is null and `<scope.root>` is set,
+   say that too, so they can decide whether the bare name is what they want.
 
    Where `<version.file>` is null, the tag is the version of record — so `tag: none` should
    already have failed validation, and finding it here is a manifest problem to report rather
@@ -471,9 +437,7 @@ never happened produces a tag pointing at the wrong tree.
 
 6. **Close the release out.** Once the last active stage is done — performed, or confirmed and
    verified after a handoff — set `Status: released`. **A `human`-owned final stage still
-   completes the release in this session**, on their confirmation; requiring a second run to
-   move the status line leaves it at `ready-for-release` indefinitely whenever they do not
-   come back, and that line is what anything outside this session reads.
+   completes the release in this session**, on their confirmation.
 
    The one exception is an open pull request: integration has not landed, so the release
    genuinely is not finished and `ready-for-release` is the honest status.
@@ -547,56 +511,46 @@ Finish by telling the human that `/work-plan` closes the release out in the plan
 
 ## Constraints
 
+A checklist of the rules above, not a second specification. Where one of these and the step
+it belongs to appear to disagree, the step is authoritative.
+
 - **Never write any file before the branch gate has passed** when `<vcs.stages.branch>` is
-  active. That includes `active-release.md`, `<version.file>` and its mirrors. A
-  write before the branch exists lands on whatever branch the repository is sitting on, which
-  on a shared repository may be one nobody wanted touched.
+  active — `active-release.md`, `<version.file>` and its mirrors included.
 - Never proceed past Step 2a on anything short of explicit confirmation that the branch
   exists, when `<vcs.stages.branch>` is `human`.
 - Never assume a branch is cut from the default branch, and never check out or pull the
   default branch to create one. Report the name; the base is the human's call.
 - Never perform a stage the manifest gives to `human`, and never merely describe one it gives
-  to `agent`. Per-stage ownership is the entire point of declaring it, and "it was easier to
-  just do it" is the failure mode it exists to prevent.
-- Never skip the verification after a `human` stage that an `agent` stage follows. Confirmation
-  is what the human said; verification is what the repository says, and the next stage builds
-  on the second.
+  to `agent`. "It was easier to just do it" is the failure mode per-stage ownership exists to
+  prevent.
+- Never skip the verification after a `human` stage that an `agent` stage follows.
+  Confirmation is what the human said; verification is what the repository says.
 - Never invent a stage value. A missing one is a stop, not a default — see
-  `config-resolution.md`.
+  `config-resolution.md`'s required fields, and `config-reference.md` for the vocabulary.
 - Never attempt, or instruct the user to attempt, any VCS action when `<vcs.system>` is
   `none`. Skip those steps silently rather than reporting them as failures or blockers.
 - Never leave a status transition uncommitted when `<vcs.system>` is `git` and
-  `<vcs.stages.commit>` is `agent`. The status line is the release's external interface, and an
-  uncommitted one has not moved.
+  `<vcs.stages.commit>` is `agent`. An uncommitted status line has not moved.
 - Never commit the work files by a repo-wide `git add`. Name `active-release.md`,
   `backlog.yml`, `requests.md` and, where dirty, `requests-done.md` and `backlog-done.yml`
-  by path — a monorepo holds other projects' changes, and
-  they are not this release's to sweep up. The same holds for the version files. Where
-  `<scope.root>` is set, `git add -A`, `git add .`, `git add :/` and `git commit -a` are
-  forbidden outright.
+  by path. The same holds for the version files. Where `<scope.root>` is set, `git add -A`,
+  `git add .`, `git add :/` and `git commit -a` are forbidden outright.
+- Never run an unscoped `git status` when `<scope.root>` is set.
 - Never write outside the project root. Every file this command or any agent it spawns
-  touches must resolve under `<scope.root>`, or match an entry in `<scope.writes_outside>`.
+  touches must resolve under `<scope.root>` or match an entry in `<scope.writes_outside>`.
   If the release appears to need a write beyond that, stop and say so — the fix is a manifest
-  entry the human adds deliberately, never a judgement call made mid-release. On a monorepo
-  the directory next door is another team's app, quite possibly being edited in another
-  checkout at this moment.
-- Never run an unscoped `git status` when `<scope.root>` is set. It reports another member's
-  work as this release's, which is either a false blocker or, worse, dirt that gets swept
-  into a commit.
+  entry the human adds deliberately, never a judgement call made mid-release.
 - Never create a tag without rendering it through `<version.tag_template>` and checking it
   against the pipeline's trigger filter first.
 - Never let the Step 2b version bump share a commit with implementation work, and never
-  defer it until ship time. It is the release's rollback anchor, which requires it to be
-  both isolated and first.
+  defer it until ship time.
 - Never assign a version when `<version.owner>` is `human` — ask, in Step 2.
 - Never write the version in Step 2. Step 2 reports; Step 2b writes.
-- Never defer the version write to ship time when `<version.file>` is set. Writing it in
-  Step 2b is what makes artefacts built during the session carry the right number.
 - Never leave a bumped version in place on an abandoned release.
 - Never tag or push a tag while a `pull_request` stage is active and its pull request has not
   merged. This holds whoever owns the stages and is not configurable.
-- Never leave a release at `ready-for-release` because a final stage was `human`-owned. Confirm,
-  verify, and close it out. An open pull request is the one exception.
+- Never leave a release at `ready-for-release` because a final stage was `human`-owned.
+  Confirm, verify, and close it out. An open pull request is the one exception.
 - Never spawn a release-manager or release-coordinator agent. You are that persona; the
   role exists only as this command.
 - Do not spawn any agent absent from `<agents>`.

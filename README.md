@@ -367,6 +367,8 @@ is — among them:
 - why the schema gate refuses to auto-migrate a stale manifest
 - why archiving completed work is automatic while pruning it stays manual
 - why an agent works from its brief rather than from the work files
+- why what every command reads at startup is separated from what it consults per step
+- why rationale lives in this file rather than in the command that enforces the rule
 - why `/work-crunch` drives the other commands instead of reimplementing them, and the three
   rules it will not let you configure away
 
@@ -382,7 +384,8 @@ work-management/
     work-capture/SKILL.md
     work-model/SKILL.md
       references/model.md              the portable model
-      references/config-resolution.md  discovery + compatibility gate
+      references/config-resolution.md  discovery, gate, roots, read protocol
+      references/config-reference.md   stages, git scoping, tags — read per step
       references/schema-history.md     every schema era and its migration
   templates/
     project.yml             the manifest, fully commented

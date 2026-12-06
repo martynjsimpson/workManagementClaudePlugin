@@ -134,7 +134,7 @@ touched by hand, verify:
   confirm its tag filter actually matches what the template renders. A workflow watching `v*`
   does not fire on `toolA/v1.2.3`, and that combination ships a release that builds nothing.
 - **Stage coherence** — check `<vcs.stages>` against the validity table in
-  `references/config-resolution.md`, and report every failure at once rather than the first.
+  `references/config-reference.md`, and report every failure at once rather than the first.
   The rules that catch real misconfigurations: `commit: human` with any later stage set to
   `agent` (nothing downstream works without commits); `merge` and `pull_request` both active;
   either active without `branch`; `pull_request` without `push`; `tag: none` with

@@ -40,8 +40,9 @@ Two roots follow from that, and they are not the same thing:
 
 Where a project is a whole repository the two coincide, which is why the distinction can go
 unnoticed for a long time and then matter all at once. `config-resolution.md` holds the
-resolution rules, the write boundary, and the git scoping that follows; read it before
-resolving a path or running a git command.
+resolution rules and the write boundary; read it before resolving a path. The git scoping
+that follows from the distinction is in `config-reference.md`, read when a git command is
+about to run.
 
 The consequence for the model itself is small but real: **the durable record is repository-wide
 while the work is not.** A tag, a branch name and a commit all live in a namespace shared with
@@ -402,7 +403,7 @@ all is set by `<vcs.system>`, and who performs each release stage by `<vcs.stage
 branch, commit, push, merge or pull request, and tag — and each says separately whether it
 happens and who does it: `none`, `agent`, or `human`. Cutting the branch yourself while the
 agent commits and opens the pull request is an ordinary configuration, not a special case.
-`config-resolution.md` holds the stage order, the vocabulary, and the validity rules.
+`config-reference.md` holds the stage order, the vocabulary, and the validity rules.
 
 **Versioning and version control are independent.** A project may carry a version in
 `package.json` with no repository, or sit under git with the version expressed only as a tag.

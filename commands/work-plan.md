@@ -11,11 +11,54 @@ refinement — you are not part of release execution.
 Follow `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/config-resolution.md`. Read the
 manifest at `<paths.work>/project.yml`. Refuse to proceed if it is missing.
 
-Read `${CLAUDE_PLUGIN_ROOT}/skills/work-model/references/model.md` for the field schemas
-and status vocabularies. Read `<project.primary_reference>` before planning any work; if
-it is null, say so and plan against the existing backlog instead.
-
 You own `<paths.work>` and `<paths.product>`. Do not edit anything else.
+
+### The vocabularies this command uses
+
+These are the whole of what planning needs, so they are stated here rather than read in.
+`model.md` holds the field schemas, the spike rules, the archiving rules and the rest of the
+model — **consult it when you need one of those**, not as a matter of course. It is a
+reference, and reading it at Step 0 pays for the pruning and manifest-schema sections every
+session in order to use the two tables below.
+
+**Request statuses** — `inbox`, `needs-refinement`, `refined`, `in-active-release`,
+`partially-done`, `done`, `blocked`, `deferred`, `rejected`, `duplicate`.
+
+**Work item statuses** — `needs-refinement`, `ready`, `needs-audit`,
+`shippable-candidate`, `in-progress`, `needs-test`, `blocked`, `done`, `deferred`.
+
+Four distinctions carry the weight, and a plausible paraphrase gets each of them wrong:
+
+- **`blocked` names a dependency; `deferred` does not.** `blocked` must carry
+  `Blocked on:` / `blocked_on` and is re-checked every session. `deferred` must not carry
+  one, and is surfaced only by `/work-review-deferred`.
+- **`partially-done` is not an end state.** Meaningful scope was deliberately left
+  unfinished, it is filed under `## Refined requests`, and Step 3 is the only thing that
+  ever comes back to it.
+- **Completion is metadata, not a status value.** `done` plus `Done in:` / `done_in`,
+  holding a release version or `SPIKE: <ITEM-ID>` — never a date and never free text.
+- **Provenance is exactly one key.** Every work item sets `source_request` *or*
+  `source_release`, never both and never neither. Refinement sets the first; a release
+  finding sets the second.
+
+Where you need a field you are not sure of, the request block and the work item block are
+in `model.md` — read that section, not the file.
+
+### The product truth source
+
+`<project.primary_reference>` is the authority for product intent. If it is null, say so and
+plan against the existing backlog instead.
+
+**Read it by section, not whole.** Read its headings first, then open only the sections the
+work in front of you points at — a request's `Source:`, a work item's `evidence`, or the
+subject matter of the request you are refining. On a project of any age this document is one
+of the largest files in the repository and a planning session touches a handful of its
+sections, so reading it end to end spends the session's context on product areas nothing
+under refinement belongs to.
+
+Where a request cannot be placed against any section, that is itself the finding: say the
+reference is silent on it and apply Step 4's rule, rather than re-reading the document
+looking for something that is not there.
 
 **Read the work files by status, not whole.** Every step below names the statuses it wants;
 follow the "Reading the work files" protocol in `config-resolution.md` to locate those
@@ -93,7 +136,8 @@ request that no one asked for.
 **(a) It needs a human decision → a request.** Product intent, risk tolerance, a manifest
 fact, anything where an agent would be guessing at what the human wants. Write it into
 `## Inbox / needs refinement` with `Status: needs-refinement`, following the request-voice
-rules in `model.md` — the title states the effect rather than the mechanism, and **the
+rules in `model.md`'s "Write a request the human can read" — the title states the effect
+rather than the mechanism, and **the
 `Summary:` ends with the actual question**. Set `Parked since:` to the version being closed
 out and `Reviewed: 0`.
 
@@ -236,7 +280,8 @@ Where a blocker has resolved, move the item to `needs-refinement` or `ready` and
 the `Blocked on:` / `blocked_on` field. Clear `Parked since:` and `Reviewed:` as you do —
 the item is no longer parked, and a stale count would misreport it at the next check.
 
-Where it has not resolved, apply the review-pressure rules in `model.md`:
+Where it has not resolved, apply the review-pressure rules — `model.md`'s "Review pressure"
+section, if you need them in full:
 
 - Set `Parked since:` to the current version if the item does not already carry one.
 - Increment `Reviewed:` by one and **replace** the line — do not append a dated paragraph
@@ -331,8 +376,8 @@ without an answer is one to withdraw or force, not to ask again.
 
 **Fix the voice of any request you touch.** Where a request you refine has a `Title:` or
 `Summary:` that cannot be understood without opening the code — most often one written by
-an agent from a release finding — rewrite them to the request-voice rules in `model.md` as
-you go: effect rather than mechanism, and the question at the end of the `Summary:` where
+an agent from a release finding — rewrite them to the request-voice rules in `model.md`'s
+"Write a request the human can read" as you go: effect rather than mechanism, and the question at the end of the `Summary:` where
 the request is asking one. Move the displaced detail into `Notes:`; do not discard it. A
 request nobody can read is a request nobody will answer, and it will come back to this step
 every session until someone does.
