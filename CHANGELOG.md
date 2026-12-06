@@ -8,6 +8,8 @@ the release workflow, tags a GitHub Release.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-06
+
 ### Added
 
 - **Completed work is archived out of the live files at closeout.** `requests.md` and
