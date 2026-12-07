@@ -371,6 +371,8 @@ is — among them:
 - why rationale lives in this file rather than in the command that enforces the rule
 - why a decision record records one decision, and why its index is not a follow-up
 - why `active-release.md` is status and pointers, with a closed list of sections
+- why only three files are written for a human reader, and what the rest are for
+- why the plugin prescribes required fields instead of telling agents to write less
 - why `/work-crunch` drives the other commands instead of reimplementing them, and the three
   rules it will not let you configure away
 

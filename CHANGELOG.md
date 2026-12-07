@@ -8,6 +8,84 @@ the release workflow, tags a GitHub Release.
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-07
+
+### Changed
+
+- **The model now says who reads what, and only three files have a human reader.**
+  `requests.md`, the READMEs and `<paths.changelog>` are written for a person.
+  `backlog.yml`, `active-release.md`, both archives, spike documents, decision records, code
+  comments and every agent report are agent memory — read by the next agent, and by a person
+  only indirectly, when something has diverged and they ask an agent to explain it.
+
+  That indirection is the specification. Agent memory does not have to be *readable*; it has
+  to be **explainable on demand**, which frees its form and fixes its content. No narrative,
+  no introduction, no restating what the thing is — but months later an agent must be able to
+  reconstruct the reasoning rather than re-derive it, so a record stating what was decided
+  without what forced it, or without why each alternative lost, fails the first time anyone
+  asks why.
+
+  What survives is the instruction to write for a reader without this session's context. Not
+  because a person reads it, but because it is the only reliable way to extract the thing
+  that is *not* in the code. An agent writing for itself writes the mechanism, which is
+  already two lines below.
+
+- **The plugin prescribes required fields instead of asking for less prose.** A length cap is
+  unenforceable and gets obeyed in the wrong place: length gives an agent no signal about
+  which of its own prose is load-bearing, so one told to be brief cuts the paragraph that
+  stops the next session making a mistake as readily as the boilerplate. Two mechanisms
+  replace it, both in a new "Fields, not prose" section of the model.
+
+  A **floor** on required fields, because a missing field is visible where a thin document is
+  not — and because content that fits no field is content belonging in another file, which is
+  how implementation detail stays out of decision records. And **addressability**, because
+  the cost of a document is dominated by having to open it to find out whether it matters: a
+  record 40% shorter still reads end to end to be dismissed, where the same record with its
+  conclusion on line three is dismissed in three lines and nothing was cut.
+
+- **Decision records have a required field set.** `Decision:` as a single line, which is what
+  the index quotes; `Forced-by:` naming the constraint that made a decision necessary, without
+  which a record can be recited but not explained; `Rejected:` as one line per option with the
+  consequence that disqualified it; then `Consequences:` and `Verification:`. `Rejected:` is
+  now framed as what it actually does — a re-litigation guard that answers "why not X?"
+  without re-deriving it — rather than as fairness to a reader who does not exist.
+
+  Where a project's own decision-record template has no slot for a required field, the
+  architect says which fields have no home and offers to update the template as its own
+  change, recording the decision in the existing shape meanwhile. One record in the old form
+  costs less than a directory with two shapes in it.
+
+- **Spike documents open with an `Answer:` line** — one line stating what the investigation
+  concluded, before any heading, for the same reason `Decision:` exists. `/work-spike` briefs
+  it, verifies it answers the question rather than describing what was looked at, and refuses
+  a document without it.
+
+- **Implementers have a report shape and a rule about comments.** The template had no
+  communication section at all, and its step 6 asked for "what you built, what you did not
+  build, and anything outside scope" — open-ended, so reports arrived as narrative, which
+  costs the coordinator the context it needs for the rest of the release. Reports are now five
+  named parts: files changed, each acceptance criterion met or not with one line of evidence,
+  what was not built, what was found outside the item, and any gap in the brief.
+  `/work-release` Step 5 sends narrative back and says which part is missing.
+
+  And a placement rule, since the plugin previously said nothing about comments: a comment
+  says why this code is not the obvious thing. Not what the code does — that is below it, and
+  the stale copy will be the comment. Not a decision — that goes to the decision record with a
+  pointer here. The test that settles most cases: if the comment would become false when code
+  in another file changes, it is in the wrong file. Project-specific commenting conventions
+  belong in the agent's `stack` file or `<testing.policy_document>`, not in the plugin.
+
+### Note
+
+`model.md` grew by about 5K in this release. That is deliberate and it is not a per-session
+cost: since 1.7.0 no command reads it at Step 0, so it is reference material consulted by
+section. The two new sections are the ones that decide what every other field is for, which is
+why they sit at the front of it.
+
+One thing was deliberately left verbose: `backlog.yml`'s `summary` and `acceptance`. Those are
+quoted verbatim into an implementer's brief, and since 1.7.0 the implementer reads nothing
+else — so detail cut there is detail that never reaches the agent doing the work.
+
 ## [1.7.0] - 2026-12-06
 
 ### Added

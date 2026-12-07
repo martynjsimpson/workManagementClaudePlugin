@@ -286,6 +286,12 @@ overlap. Run sequentially where the release states a sequencing constraint.
 
 ## Step 5 — Coordinate and verify
 
+Each agent reports in the fixed shape its generated file sets out — files changed, each
+acceptance criterion met or not with one line of evidence, what it did not build, what it
+found outside the item, and any gap in its brief. **Send a report back that arrives as
+narrative instead**, and say which of those five it is missing; accepting prose here is what
+teaches the next release to produce it.
+
 As each agent reports back, verify its work against the acceptance criteria before
 accepting it. Where `<testing.policy_document>` makes a test a condition of done for that
 work, confirm the test exists and passes — a report that it was written is not

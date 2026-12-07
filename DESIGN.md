@@ -361,3 +361,53 @@ the original the first time either is edited, and which the brief does not read 
 
 Closing the list is what makes the drift checkable. "Keep it short" is advice nothing can
 enforce; "these sections and no others" is a conformance check.
+
+## Two audiences, and only three files have the human one
+
+`requests.md`, the READMEs and the changelog are read by a person. Everything else this model
+produces — `backlog.yml`, `active-release.md`, both archives, spike documents, decision
+records, code comments, every agent report — is read by the next agent, and by a person only
+indirectly: when something has diverged and they ask an agent to explain it.
+
+That indirection is the whole specification for agent memory, and it is weaker in one
+direction than "write it for a human" and stronger in the other. **Form is free**: no
+narrative, no introduction, no restating what the thing is. **Content has a floor**: months
+later an agent must be able to reconstruct the reasoning rather than re-derive it, so a record
+that says what was decided and not what forced it, or not why each alternative lost, fails the
+first time anyone asks why.
+
+What survives the reframing is the instruction to write for a reader who does not have this
+session's context. Not because a person reads it — because it is the only reliable way to
+extract the thing that is *not* in the code. An agent writing for itself writes what it
+currently has in mind, and what it has in mind is the mechanism, which is already two lines
+below. Dropping that instruction does not produce terser records; it produces records that
+restate the code.
+
+So the plugin does not tell agents to be less verbose. It tells them who the reader is, and
+what the required fields are.
+
+## Length is not the metric
+
+A cap on length is unenforceable and gets obeyed in the wrong place. Length gives an agent no
+signal about which of its own prose is load-bearing, so an agent told to be brief cuts the
+paragraph that stops the next session making a mistake as readily as the boilerplate — the
+warning reads as the most discretionary thing on the page precisely because it is prose.
+
+Two mechanisms work instead.
+
+**A floor on required fields.** A missing `Forced-by:` is visible as a missing field; a thin
+record is not visible at all. This is also what makes the opposite failure checkable: content
+that does not fit any field is content that belongs in another file, which is how
+implementation detail gets kept out of decision records.
+
+**Addressability.** The cost of a document to a reader with a context window is dominated by
+having to open it to discover whether it matters — not by its length once opened. A decision
+record 40% shorter still has to be read end to end to be dismissed; the same record with its
+conclusion on line three is dismissed in three lines, and nothing was cut. Hence `Decision:`
+on records, `Answer:` on spike documents, an index line carrying the conclusion rather than
+the title, and `R1`/`R2` numbering on recommendations. Every one of those is addressability,
+and together they are worth far more than any amount of trimming.
+
+The one place verbosity is correct is `backlog.yml`'s `summary` and `acceptance`. Those are
+quoted verbatim into an implementer's brief, and since the implementer reads nothing else,
+detail cut there is detail that never reaches the agent doing the work.

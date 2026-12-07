@@ -45,6 +45,18 @@ Read `references/model.md` for the full model: the live files and their two arch
 request and work item field schemas, all three status vocabularies, spike rules, the active
 release lifecycle, and the archiving and pruning rules.
 
+Two sections there govern **how** anything in this model is written, and they come before the
+field schemas because they decide what the fields are for:
+
+- **"Who reads what"** — three files have human readers (`requests.md`, the READMEs, the
+  changelog) and everything else is agent memory, read by the next agent and by a person only
+  when they ask an agent to explain it. Agent memory does not have to be readable; it has to
+  be explainable on demand, which frees its form and fixes its content.
+- **"Fields, not prose"** — for agent memory, a named field beats a paragraph. The cost is
+  mostly in having to open a document at all, so the saving is in making it skippable rather
+  than shorter. A floor on required fields beats a cap on length, because length gives an
+  agent no signal about which prose is load-bearing.
+
 Answer questions about statuses, fields, and lifecycle from that document rather than
 from general project-management knowledge. The vocabularies are deliberately specific —
 `blocked` versus `deferred`, and `abandoned` versus `cancelled`, both carry precise
@@ -64,6 +76,8 @@ When something looks like it needs recording, decide where it belongs:
 | the current delivery scope | `active-release.md`, via `/work-plan` |
 | a request or work item that is finished with | `requests-done.md` / `backlog-done.yml`, via `/work-plan`'s closeout |
 | a durable record of something shipped | the changelog, git history, tags, tests, code |
+| why the system is shaped this way | `<paths.decisions>`, in the required fields — never a code comment |
+| why this code is not the obvious thing | a comment, at the code — never a decision record |
 
 If a command or an agent file would have to change to record a project fact, that is the
 signal the fact belongs in the manifest instead.
@@ -85,13 +99,22 @@ touched by hand, verify:
   test suite or a decision record; copied acceptance criteria nowhere, since `backlog.yml`
   has them — and report the file's line count, because this is the drift that shows up as a
   release file several times the size of the release.
-- **Decision-record scope** — where `<paths.decisions>` is set, flag a record that decides
-  more than one separable question, or that carries implementation detail (schemas,
-  signatures, algorithms, per-release task lists). Both make the record longer than the
-  decision and both go stale silently, because nobody re-reads a record whose decision still
-  holds. Flag a missing or stale index too: every record should have a line in the
-  directory's `README.md` or `index.md` carrying its number, title and **the decision**, so
-  an agent can read one short file instead of the whole tree.
+- **Decision-record shape** — where `<paths.decisions>` is set, check each record against the
+  required fields: a one-line `Decision:`, a `Forced-by:` naming the constraint, a `Rejected:`
+  line per option with the consequence that disqualified it, `Consequences:` and
+  `Verification:`. A record missing `Forced-by:` or `Rejected:` can be recited but not
+  explained, which is the one thing a decision record is for. Flag a record that decides more
+  than one separable question, or that carries implementation detail (schemas, signatures,
+  algorithms, per-release task lists) — both go stale silently, because nothing re-reads a
+  record whose decision still holds. Flag a missing or stale index too: every record needs a
+  line in the directory's `README.md` or `index.md` carrying its number, title and **the
+  decision**, so an agent reads one short file instead of the whole tree. Where the project's
+  own template has no slot for a required field, report that as a template change for the
+  human rather than a fault in each record.
+- **Spike documents** — each opens with an `Answer:` line that answers the question the spike
+  was commissioned to settle, and its `## Recommendations` are numbered `R1`, `R2`, one number
+  per recommendation. A document describing what was looked at rather than what was concluded
+  fails this even where both sections are substantial.
 - **Archive coherence** — nothing but `done` appears in `requests-done.md` or
   `backlog-done.yml`, and nothing `done` remains in `requests.md` or `backlog.yml`. A
   `partially-done`, `blocked` or `deferred` entry in an archive is a hard finding: those are

@@ -53,7 +53,10 @@ spike concerns a cross-cutting or architectural question. Only names in `<agents
   `backlog.yml` or `active-release.md` to reconstruct the question. Where it reports that it
   had to, that is a fault in this brief: record it under `## Deferred items for PM`;
 - the output path: `<paths.spikes>/<ITEM-ID>.md`;
-- the required structure — a `## Findings` section and a `## Recommendations` section;
+- the required structure — an `Answer:` line before any heading, then a `## Findings`
+  section and a `## Recommendations` section. The `Answer:` line is one line stating what the
+  investigation concluded, so a later session can tell from it alone whether this document
+  bears on what it is doing;
 - the standard for recommendations: specific enough that the PM can write follow-on
   backlog items directly from them. Not observations, not "further investigation is
   warranted" — actionable next steps, and where a decision is needed, the options with a
@@ -66,9 +69,10 @@ spike concerns a cross-cutting or architectural question. Only names in `<agents
   silently lost. Sub-points beneath a recommendation are allowed and are cited as
   `R6 item 5`; they are detail within `R6`, not recommendations of their own.
 
-**Verify the output** before accepting it. Confirm the file exists, that `## Findings` has
-substantive content, and that `## Recommendations` is actionable **and numbered `R1`,
-`R2`, …, one number per recommendation**. If a recommendation could not be turned into a
+**Verify the output** before accepting it. Confirm the file exists, that it opens with an
+`Answer:` line that actually answers the question asked rather than describing what was
+looked at, that `## Findings` has substantive content, and that `## Recommendations` is
+actionable **and numbered `R1`, `R2`, …, one number per recommendation**. If a recommendation could not be turned into a
 backlog item as written, or the recommendations run as prose with no numbers to count,
 send it back. A thin spike document is worse than none, because it looks like the question
 was answered — and an unnumbered one costs its recommendations later rather than now,
@@ -120,5 +124,5 @@ app.
 - Do not read `backlog.yml` whole, or `backlog-done.yml` at all. Look up the selected IDs.
 - Do not brief a spike by pointing at a file. Quote the question.
 - Do not edit `<paths.work>/project.yml`.
-- Do not accept a document missing either required section, or one whose recommendations
-  are not numbered.
+- Do not accept a document missing the `Answer:` line or either required section, or one
+  whose recommendations are not numbered.

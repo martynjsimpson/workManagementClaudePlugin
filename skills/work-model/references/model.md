@@ -82,6 +82,74 @@ four times over. Read a work file only when the brief is genuinely incomplete, a
 when you do, because an incomplete brief is a fault in the briefing command rather than a
 gap for the agent to quietly fill.
 
+## Who reads what
+
+Every artefact this model produces has exactly one audience, and the two want opposite
+things. Writing for the wrong one is the most expensive mistake available here, because it is
+paid on every read for the life of the project.
+
+**Human-read — three files, and only these three:**
+
+| File | Why a person opens it |
+|---|---|
+| `requests.md` | to decide what happens next |
+| `README.md` (project root, and `<paths.work>/README.md`) | to understand what this is and how to operate it |
+| `<paths.changelog>` | to see what shipped |
+
+These are written for someone who has not read the code: effect before mechanism, prose that
+stands on its own, the question stated where one is being asked. The request-voice rules
+below apply in full, and they apply *only* here.
+
+**Agent memory — everything else.** `backlog.yml`, `active-release.md`, both archives, spike
+documents, decision records, architecture documents, code comments, and every report an agent
+makes to whoever briefed it. These are read by the next agent, and by a human only
+indirectly — when something has diverged and they ask an agent to explain it.
+
+That indirection is the whole specification. An agent-memory artefact does not need to be
+readable; it needs to be **explainable on demand**, which is a weaker requirement about form
+and a stronger one about content:
+
+- **Form is free.** No narrative, no introduction, no restating what the thing is. Named
+  fields beat prose — see "Fields, not prose" below.
+- **Content has a floor.** Months later an agent must be able to reconstruct the reasoning
+  from what is written, not re-derive it. A record that says what was decided and not what
+  forced it, or not why each alternative lost, fails the moment someone asks why.
+
+So the instruction for these is not "write less". It is **write for a reader who does not have
+this session's context** — which a future agent does not, any more than a person would. That
+is what extracts the one thing worth recording: why this and not the obvious thing. An agent
+writing for itself writes what it currently has in mind, which is the mechanism, and the
+mechanism is already in the code.
+
+Never write an agent-memory artefact for a human reader, and never soften a human-read one
+into a technical record. Both failures look like diligence.
+
+## Fields, not prose
+
+For agent memory, prefer a named field over a paragraph wherever the content has a shape.
+
+The reason is not length. A reader with a context window pays mostly for *having to open the
+file at all* to find out whether it matters — so the saving comes from making a document
+skippable, not from making it shorter. A 40% shorter prose record still has to be read end to
+end to be dismissed. The same record with its conclusion on line three is dismissed in three
+lines, and nothing was cut.
+
+`backlog.yml` is the worked example: every fact an implementer needs has its own key, so a
+brief can quote `acceptance` without the briefing command reading `summary`. A spike's
+`## Recommendations` is the other — numbered `R1`, `R2`, precisely because `/work-plan`
+Step 1b consumes them one at a time and must account for each. Numbering is addressability.
+
+Two corollaries:
+
+- **Every document that will be one of many gets an index entry carrying its conclusion**,
+  not just its title. A title says what a record is about; only the conclusion says whether
+  to open it.
+- **Length is not the metric, and a floor beats a cap.** An agent told to be brief cuts the
+  load-bearing explanation as readily as the boilerplate, because length gives no signal
+  about which is which. State the required fields instead: that makes a thin record visible
+  as a missing field rather than as a judgement call, and a bloated one visible as content
+  that belongs in another file.
+
 ## Requests
 
 A request is the human-facing capture of something wanted or noticed. Requests may be
@@ -324,6 +392,12 @@ explored and documented before work items can be written.
 
 **Output:** a document at `<paths.spikes>/<ITEM-ID>.md` containing at minimum:
 
+- `Answer:` — one line, before any heading: what the investigation concluded. The spike was
+  commissioned to settle a question, and this is the answer to it. It exists for the same
+  reason a decision record's `Decision:` line does — a later session can tell from one line
+  whether this document bears on what it is doing, where a title cannot say that. Where the
+  honest answer is that the question could not be settled, say that in the line and say what
+  blocked it.
 - `## Findings` — what was discovered.
 - `## Recommendations` — specific, actionable next steps, phrased so follow-on backlog
   items can be written directly from them. Not high-level observations.

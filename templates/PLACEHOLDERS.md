@@ -196,26 +196,57 @@ decision, consequences, and alternatives considered. If null, instruct that deci
 recorded in the relevant architecture document, and note the project has no decision-record
 directory.
 
-**Where the directory is set, emit the scope rules with it.** A decision record is read by
-every later consultation and by every implementer whose `reads` covers the directory, so its
-length is a cost the project keeps paying. Instruct, in these terms:
+**Where the directory is set, emit the required field set with it.** A decision record is
+agent memory: nobody reads it as a document, and it is consulted when a later session needs to
+know why something is the way it is, or when a human asks an agent to explain a decision they
+have just noticed they dislike. So it does not have to be readable — it has to be
+**explainable on demand**, which fixes the content and frees the form. Instruct that every
+record carries these fields and nothing else:
 
+```text
+# NNNN. <the decision, stated as a statement>
+Status: proposed | accepted | superseded by NNNN | rejected
+Date: YYYY-MM-DD
+Decision: <one line. This is the line the index quotes.>
+Forced-by: <the constraint, conflict or open question that made a decision necessary.
+            One or two sentences. Without this the record cannot be explained, only recited.>
+Rejected:
+  - <option> — <the consequence that disqualified it>
+  - <option> — <...>
+Consequences: <what this commits the project to, and any follow-up work with when it falls due>
+Verification: <how the decision was validated and what was observed; name untested assumptions>
+```
+
+Three things to say about that shape, because each replaces a habit:
+
+- **`Decision:` exists so the record is skippable.** An agent consulting a directory of forty
+  records pays mostly for having to open each one to find out whether it matters. One line
+  carrying the conclusion is what makes thirty-nine of them unnecessary, and it costs nothing.
+- **`Rejected:` is one line per option, and it is a re-litigation guard, not a courtesy.**
+  There is no reader to be fair to. Its job is to stop a later session proposing something
+  already ruled out, and to answer "why not X?" without re-deriving it — which takes the
+  option and the consequence that killed it, and nothing more. An option that needs a section
+  to dismiss is the signal this record is deciding more than one thing.
 - **One decision per record.** A record weighing three separable questions — where the data
-  lives, which pool runs the work, which library decodes it — is three records that happen to
-  share a date. Splitting them is what lets a later reader cite the one they mean, and what
-  stops a revisit to one reopening the other two.
-- **Each option in a paragraph, not a section.** State what it is and the consequence that
-  decides against it. Be fair to options not chosen; being fair does not require being long.
-- **No implementation notes.** Schemas, signatures, algorithms, thresholds and per-release
-  task lists are not decisions — they belong in the acceptance criteria of the work item, in
-  the architecture document, or in the code. A decision record that specifies the
-  implementation goes stale the first time the implementation changes, and it goes stale
-  silently, because nobody re-reads a record whose decision still holds.
-- **The record states a decision and its consequences.** If it is growing past a few pages,
-  that is the signal it has absorbed one of the three things above — say which, and move it.
+  lives, which pool runs the work, which library decodes it — is three records sharing a date.
+  Splitting them is what lets a later session cite the one it means, and what stops a revisit
+  to one reopening the other two.
 
-If the project's own decision-record template exists, say that it governs the structure and
-these rules govern the scope: the template says which headings, this says how much.
+And one exclusion: **no implementation detail.** Schemas, signatures, algorithms, thresholds
+and per-release task lists are not decisions. They belong in the work item's acceptance
+criteria, the architecture document, or the code. A record that specifies the implementation
+goes stale the first time the implementation changes, and it goes stale *silently*, because
+nothing re-reads a record whose decision still holds — so the next session is told something
+false by a document it has every reason to trust.
+
+**Where the project has its own decision-record template**, read it and compare. If it has a
+slot for every field above, follow it — the template governs structure. If it does not —
+typically a prose template with `## Context` and a section per option, written before this
+rule — do not silently write a different shape into a directory that follows another, and do
+not force the fields into headings that were not meant for them. Say which fields have no
+home, and offer to update the template as its own change for the human to approve. Record the
+decision in the existing shape meanwhile; one record in the old form costs less than a
+directory with two.
 
 **`{{DECISIONS_INDEX_SECTION}}`** (derived) — emit only where `<paths.decisions>` is set and
 a `README.md` or `index.md` exists in that directory. Name it, and instruct that every new
@@ -239,6 +270,13 @@ survey, and add a note that moving this into a dedicated file keeps the generate
 Do not inline a long stack table into the generated prompt. The prompt is the portable part; the
 stack is not, and a stack table in a generated file is a fact that will go stale where nobody
 looks for it.
+
+**This is also where a project's own commenting and documentation conventions belong** — the
+`stack` file, or `<testing.policy_document>` for anything about test files. The implementer
+template carries the generic rule (a comment says why this is not the obvious thing; a decision
+goes to the decision record), which is true on every project. How *this* project wants its
+modules headed or its fixtures explained is a codebase fact, so it is referenced, not restated
+here.
 
 **`{{DOMAIN_RULES_SECTION}}`** — if `<project.domain_rules>` names a file, link to it and
 instruct the agent to treat its contents as invariants. If null, omit the section and its
